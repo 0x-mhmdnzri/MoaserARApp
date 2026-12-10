@@ -91,7 +91,7 @@ class Minimap extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final floor = l.floorN('${node.floor}');
+    final floor = l.floorN(fmtNum(context, node.floor));
     return Semantics(
       button: true,
       label: l.mapLabel(floor),
@@ -173,7 +173,7 @@ class FloorPlanSheet extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              l.floorN('${node.floor}'),
+              l.floorN(fmtNum(context, node.floor)),
               style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
             ),
             const SizedBox(height: 16),

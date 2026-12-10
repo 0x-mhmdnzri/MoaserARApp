@@ -72,12 +72,12 @@ class SettingsPage extends ConsumerWidget {
             _Section(l.about, [
               ListTile(
                 title: Text(l.licenses),
-                trailing: const Icon(Icons.chevron_left),
+                trailing: const Icon(Icons.chevron_right),
                 onTap: () => context.push('/licenses'),
               ),
               ListTile(
                 title: Text(l.showGuide),
-                trailing: const Icon(Icons.chevron_left),
+                trailing: const Icon(Icons.chevron_right),
                 onTap: () => context.go('/onboarding'),
               ),
             ]),
