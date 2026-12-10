@@ -1,0 +1,149 @@
+{
+  "schema_version": 1,
+  "version": "0.1.0-placeholder",
+  "start_node_id": "f1_entrance",
+  "nodes": [
+    {
+      "id": "f1_entrance",
+      "title_fa": "[ورودی — TODO]",
+      "title_en": "[Entrance — TODO]",
+      "floor": 1,
+      "panorama_uri": "asset:assets/tour/panoramas/f1_entrance.jpg",
+      "panorama_type": "equirectangular",
+      "initial_yaw": 0,
+      "initial_pitch": 0,
+      "minimap_position": { "x": 0.2, "y": 0.75 },
+      "hotspots": [
+        { "target_node_id": "f1_gallery_a", "yaw": 0, "pitch": -15, "label": "[گالری الف — TODO]" },
+        { "target_node_id": "f1_corridor", "yaw": 90, "pitch": -15, "label": "[راهرو — TODO]" }
+      ],
+      "artworks": [
+        {
+          "id": "aw_001",
+          "title": "[عنوان اثر ۱ — TODO]",
+          "artist": "[هنرمند — TODO]",
+          "year": "TODO",
+          "description_fa": "[توضیحات تأییدشده از منبع رسمی — TODO]",
+          "description_en": "[Verified description from an official source — TODO]",
+          "yaw": -60,
+          "pitch": 5,
+          "image_uri": "",
+          "license_id": ""
+        }
+      ]
+    },
+    {
+      "id": "f1_gallery_a",
+      "title_fa": "[گالری الف — TODO]",
+      "title_en": "[Gallery A — TODO]",
+      "floor": 1,
+      "panorama_uri": "asset:assets/tour/panoramas/f1_gallery_a.jpg",
+      "panorama_type": "equirectangular",
+      "initial_yaw": 0,
+      "initial_pitch": 0,
+      "minimap_position": { "x": 0.35, "y": 0.3 },
+      "hotspots": [
+        { "target_node_id": "f1_entrance", "yaw": 180, "pitch": -15, "label": "[ورودی — TODO]" },
+        { "target_node_id": "f2_gallery_b", "yaw": 15, "pitch": -12, "label": "[پله به طبقه ۲ — TODO]" }
+      ],
+      "artworks": [
+        {
+          "id": "aw_002",
+          "title": "[عنوان اثر ۲ — TODO]",
+          "artist": "[هنرمند — TODO]",
+          "year": "TODO",
+          "description_fa": "[توضیحات تأییدشده از منبع رسمی — TODO]",
+          "description_en": "[Verified description from an official source — TODO]",
+          "yaw": -30,
+          "pitch": 5,
+          "image_uri": "",
+          "license_id": ""
+        },
+        {
+          "id": "aw_003",
+          "title": "[عنوان اثر ۳ — TODO]",
+          "artist": "[هنرمند — TODO]",
+          "year": "TODO",
+          "description_fa": "[توضیحات تأییدشده از منبع رسمی — TODO]",
+          "description_en": "[Verified description from an official source — TODO]",
+          "yaw": 120,
+          "pitch": 5,
+          "image_uri": "",
+          "license_id": ""
+        }
+      ]
+    },
+    {
+      "id": "f1_corridor",
+      "title_fa": "[راهرو — TODO]",
+      "title_en": "[Corridor — TODO]",
+      "floor": 1,
+      "panorama_uri": "asset:assets/tour/panoramas/f1_corridor.jpg",
+      "panorama_type": "flat_photo",
+      "initial_yaw": 0,
+      "initial_pitch": 0,
+      "minimap_position": { "x": 0.75, "y": 0.7 },
+      "hotspots": [
+        { "target_node_id": "f1_entrance", "yaw": -60, "pitch": -20, "label": "[ورودی — TODO]" }
+      ],
+      "artworks": []
+    },
+    {
+      "id": "f2_gallery_b",
+      "title_fa": "[گالری ب — TODO]",
+      "title_en": "[Gallery B — TODO]",
+      "floor": 2,
+      "panorama_uri": "asset:assets/tour/panoramas/f2_gallery_b.jpg",
+      "panorama_type": "equirectangular",
+      "initial_yaw": 0,
+      "initial_pitch": 0,
+      "minimap_position": { "x": 0.3, "y": 0.4 },
+      "hotspots": [
+        { "target_node_id": "f1_gallery_a", "yaw": 180, "pitch": -10, "label": "[پله به طبقه ۱ — TODO]" },
+        { "target_node_id": "f2_gallery_c", "yaw": -90, "pitch": -15, "label": "[گالری ج — TODO]" }
+      ],
+      "artworks": [
+        {
+          "id": "aw_004",
+          "title": "[عنوان اثر ۴ — TODO]",
+          "artist": "[هنرمند — TODO]",
+          "year": "TODO",
+          "description_fa": "[توضیحات تأییدشده از منبع رسمی — TODO]",
+          "description_en": "[Verified description from an official source — TODO]",
+          "yaw": 30,
+          "pitch": 5,
+          "image_uri": "",
+          "license_id": ""
+        }
+      ]
+    },
+    {
+      "id": "f2_gallery_c",
+      "title_fa": "[گالری ج — TODO]",
+      "title_en": "[Gallery C — TODO]",
+      "floor": 2,
+      "panorama_uri": "asset:assets/tour/panoramas/f2_gallery_c.jpg",
+      "panorama_type": "equirectangular",
+      "initial_yaw": 90,
+      "initial_pitch": 0,
+      "minimap_position": { "x": 0.75, "y": 0.35 },
+      "hotspots": [
+        { "target_node_id": "f2_gallery_b", "yaw": 90, "pitch": -15, "label": "[گالری ب — TODO]" }
+      ],
+      "artworks": [
+        {
+          "id": "aw_005",
+          "title": "[عنوان اثر ۵ — TODO]",
+          "artist": "[هنرمند — TODO]",
+          "year": "TODO",
+          "description_fa": "[توضیحات تأییدشده از منبع رسمی — TODO]",
+          "description_en": "[Verified description from an official source — TODO]",
+          "yaw": 180,
+          "pitch": 5,
+          "image_uri": "",
+          "license_id": ""
+        }
+      ]
+    }
+  ]
+}
