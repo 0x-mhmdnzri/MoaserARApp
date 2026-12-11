@@ -17,9 +17,9 @@ const tourUrl = String.fromEnvironment('TOUR_URL');
 
 class TourRepository {
   TourRepository({AssetBundle? bundle, BaseCacheManager? cache, this.remoteUrl = tourUrl})
-      : _bundle = bundle ?? rootBundle,
-        // ignore: prefer_initializing_formals
-        _cache = cache;
+    : _bundle = bundle ?? rootBundle,
+      // ignore: prefer_initializing_formals
+      _cache = cache;
 
   final AssetBundle _bundle;
   final BaseCacheManager? _cache;
@@ -51,9 +51,7 @@ class TourRepository {
   Future<Map<String, AssetLicense>> loadManifest() async {
     final raw = jsonDecode(await _bundle.loadString(manifestAsset));
     if (raw is! List) throw TourFormatException('manifest must be a list');
-    return {
-      for (final e in raw.cast<Map<String, dynamic>>().map(AssetLicense.fromJson)) e.id: e,
-    };
+    return {for (final e in raw.cast<Map<String, dynamic>>().map(AssetLicense.fromJson)) e.id: e};
   }
 
   /// True when the media is usable without network.

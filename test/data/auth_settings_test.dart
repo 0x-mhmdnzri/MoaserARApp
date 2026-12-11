@@ -20,6 +20,8 @@ void main() {
   test('phone normalisation', () {
     expect(normalizePhone('۰۹۱۲ ۳۴۵ ۶۷۸۹'), '09123456789');
     expect(normalizePhone('+989123456789'), '09123456789');
+    expect(normalizePhone('912 345 6789'), '09123456789');
+    expect(maskPhone('09123456789'), '0912 ••• 6789');
     expect(isValidPhone('09123456789'), isTrue);
     expect(isValidPhone('0912345678'), isFalse);
     expect(isValidPhone('08123456789'), isFalse);

@@ -62,8 +62,7 @@ import 'app_localizations_fa.dart';
 /// be consistent with the languages listed in the AppLocalizations.supportedLocales
 /// property.
 abstract class AppLocalizations {
-  AppLocalizations(String locale)
-    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+  AppLocalizations(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -71,8 +70,7 @@ abstract class AppLocalizations {
     return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
   }
 
-  static const LocalizationsDelegate<AppLocalizations> delegate =
-      _AppLocalizationsDelegate();
+  static const LocalizationsDelegate<AppLocalizations> delegate = _AppLocalizationsDelegate();
 
   /// A list of this localizations delegate along with the default localizations
   /// delegates.
@@ -84,24 +82,20 @@ abstract class AppLocalizations {
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
-  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
-      <LocalizationsDelegate<dynamic>>[
-        delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-      ];
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
+    delegate,
+    GlobalMaterialLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
+  ];
 
   /// A list of this localizations delegate's supported locales.
-  static const List<Locale> supportedLocales = <Locale>[
-    Locale('en'),
-    Locale('fa'),
-  ];
+  static const List<Locale> supportedLocales = <Locale>[Locale('en'), Locale('fa')];
 
   /// No description provided for @appTitle.
   ///
   /// In fa, this message translates to:
-  /// **'تور مجازی موزه هنرهای معاصر تهران'**
+  /// **'تور مجازی\nموزه هنرهای معاصر تهران'**
   String get appTitle;
 
   /// No description provided for @appTitleShort.
@@ -121,6 +115,18 @@ abstract class AppLocalizations {
   /// In fa, this message translates to:
   /// **'در حال آماده‌سازی تور…'**
   String get splashLoading;
+
+  /// No description provided for @splashProgress.
+  ///
+  /// In fa, this message translates to:
+  /// **'پیشرفت بارگذاری'**
+  String get splashProgress;
+
+  /// No description provided for @percent.
+  ///
+  /// In fa, this message translates to:
+  /// **'{n}٪'**
+  String percent(String n);
 
   /// No description provided for @splashStart.
   ///
@@ -155,8 +161,8 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingStep.
   ///
   /// In fa, this message translates to:
-  /// **'راهنما · {step} از ۲'**
-  String onboardingStep(String step);
+  /// **'راهنما · {step} از {total}'**
+  String onboardingStep(String step, String total);
 
   /// No description provided for @ob1Title.
   ///
@@ -239,56 +245,98 @@ abstract class AppLocalizations {
   /// No description provided for @loginTitle.
   ///
   /// In fa, this message translates to:
-  /// **'ورود با شماره همراه'**
+  /// **'ورود یا ثبت‌نام'**
   String get loginTitle;
 
   /// No description provided for @loginBody.
   ///
   /// In fa, this message translates to:
-  /// **'شماره همراه خود را وارد کنید تا کد تأیید برایتان ارسال شود.'**
+  /// **'شماره‌ی موبایل خود را وارد کنید. یک کد تأیید ۶ رقمی برایتان پیامک می‌شود.'**
   String get loginBody;
 
   /// No description provided for @loginPhone.
   ///
   /// In fa, this message translates to:
-  /// **'شماره همراه'**
+  /// **'شماره‌ی موبایل'**
   String get loginPhone;
 
   /// No description provided for @loginPhoneHint.
   ///
   /// In fa, this message translates to:
-  /// **'۰۹۱۲۳۴۵۶۷۸۹'**
+  /// **'912 345 6789'**
   String get loginPhoneHint;
+
+  /// No description provided for @loginPhoneExample.
+  ///
+  /// In fa, this message translates to:
+  /// **'مثال: ۰۹۱۲۳۴۵۶۷۸۹ (صفر اول لازم نیست)'**
+  String get loginPhoneExample;
 
   /// No description provided for @loginPhoneError.
   ///
   /// In fa, this message translates to:
-  /// **'شماره همراه باید ۱۱ رقم و با ۰۹ شروع شود.'**
+  /// **'شماره‌ی موبایل باید با ۹ یا ۰۹ شروع شود و ۱۰ یا ۱۱ رقم باشد.'**
   String get loginPhoneError;
 
   /// No description provided for @loginSend.
   ///
   /// In fa, this message translates to:
-  /// **'دریافت کد'**
+  /// **'دریافت کد تأیید'**
   String get loginSend;
+
+  /// No description provided for @loginTerms.
+  ///
+  /// In fa, this message translates to:
+  /// **'با ورود، شرایط استفاده و حریم خصوصی را می‌پذیرید.'**
+  String get loginTerms;
+
+  /// No description provided for @otpBack.
+  ///
+  /// In fa, this message translates to:
+  /// **'بازگشت و ویرایش شماره'**
+  String get otpBack;
 
   /// No description provided for @otpTitle.
   ///
   /// In fa, this message translates to:
-  /// **'کد تأیید'**
+  /// **'کد تأیید را وارد کنید'**
   String get otpTitle;
 
   /// No description provided for @otpBody.
   ///
   /// In fa, this message translates to:
-  /// **'کد ۶ رقمی ارسال‌شده به {phone} را وارد کنید.'**
+  /// **'کد ۶ رقمی به شماره‌ی {phone} پیامک شد.'**
   String otpBody(String phone);
+
+  /// No description provided for @otpEdit.
+  ///
+  /// In fa, this message translates to:
+  /// **'ویرایش شماره'**
+  String get otpEdit;
 
   /// No description provided for @otpLabel.
   ///
   /// In fa, this message translates to:
-  /// **'کد ۶ رقمی'**
+  /// **'کد تأیید ۶ رقمی'**
   String get otpLabel;
+
+  /// No description provided for @otpResendIn.
+  ///
+  /// In fa, this message translates to:
+  /// **'ارسال دوباره‌ی کد تا {time}'**
+  String otpResendIn(String time);
+
+  /// No description provided for @otpResend.
+  ///
+  /// In fa, this message translates to:
+  /// **'ارسال دوباره'**
+  String get otpResend;
+
+  /// No description provided for @otpResent.
+  ///
+  /// In fa, this message translates to:
+  /// **'کد دوباره ارسال شد (نسخه‌ی نمایشی: ۱۲۳۴۵۶).'**
+  String get otpResent;
 
   /// No description provided for @otpDemoHint.
   ///
@@ -308,22 +356,34 @@ abstract class AppLocalizations {
   /// **'تأیید و ورود'**
   String get otpVerify;
 
-  /// No description provided for @otpChangePhone.
+  /// No description provided for @backToMap.
   ///
   /// In fa, this message translates to:
-  /// **'تغییر شماره'**
-  String get otpChangePhone;
+  /// **'بازگشت به نقشه'**
+  String get backToMap;
 
-  /// No description provided for @searchLabel.
+  /// No description provided for @compass.
   ///
   /// In fa, this message translates to:
-  /// **'فهرست مکان‌ها و جستجو'**
-  String get searchLabel;
+  /// **'قطب‌نما؛ برای رو به شمال بزنید'**
+  String get compass;
+
+  /// No description provided for @nodeSubtitle.
+  ///
+  /// In fa, this message translates to:
+  /// **'{floor} · عکس‌برداری: {date}'**
+  String nodeSubtitle(String floor, String date);
+
+  /// No description provided for @dateTodo.
+  ///
+  /// In fa, this message translates to:
+  /// **'[تاریخ — TODO]'**
+  String get dateTodo;
 
   /// No description provided for @settings.
   ///
   /// In fa, this message translates to:
-  /// **'تنظیمات'**
+  /// **'تنظیمات و حساب کاربری'**
   String get settings;
 
   /// No description provided for @floorN.
@@ -332,17 +392,23 @@ abstract class AppLocalizations {
   /// **'طبقه {n}'**
   String floorN(String n);
 
-  /// No description provided for @nodeOfTotal.
+  /// No description provided for @floor.
   ///
   /// In fa, this message translates to:
-  /// **'مکان {i} از {total}'**
-  String nodeOfTotal(String i, String total);
+  /// **'طبقه'**
+  String get floor;
 
   /// No description provided for @badge360.
   ///
   /// In fa, this message translates to:
   /// **'۳۶۰°'**
   String get badge360;
+
+  /// No description provided for @photo360.
+  ///
+  /// In fa, this message translates to:
+  /// **'عکس ۳۶۰°'**
+  String get photo360;
 
   /// No description provided for @badgeFlat.
   ///
@@ -389,8 +455,62 @@ abstract class AppLocalizations {
   /// No description provided for @mapLabel.
   ///
   /// In fa, this message translates to:
-  /// **'نقشه‌ی {floor}؛ برای پرش به مکان دیگر بزنید'**
-  String mapLabel(String floor);
+  /// **'نقشه؛ برای دیدن همه‌ی نقاط عکس بزنید'**
+  String get mapLabel;
+
+  /// No description provided for @mapA11y.
+  ///
+  /// In fa, this message translates to:
+  /// **'نقشه‌ی {floor} با مسیرهای عکس‌برداری‌شده'**
+  String mapA11y(String floor);
+
+  /// No description provided for @mapSearch.
+  ///
+  /// In fa, this message translates to:
+  /// **'جستجو در موزه'**
+  String get mapSearch;
+
+  /// No description provided for @routeLegend.
+  ///
+  /// In fa, this message translates to:
+  /// **'مسیر عکس‌برداری‌شده'**
+  String get routeLegend;
+
+  /// No description provided for @preview.
+  ///
+  /// In fa, this message translates to:
+  /// **'پیش‌نمایش'**
+  String get preview;
+
+  /// No description provided for @artCount.
+  ///
+  /// In fa, this message translates to:
+  /// **'{n} اثر'**
+  String artCount(String n);
+
+  /// No description provided for @noArt.
+  ///
+  /// In fa, this message translates to:
+  /// **'بدون اثر'**
+  String get noArt;
+
+  /// No description provided for @enterTour.
+  ///
+  /// In fa, this message translates to:
+  /// **'ورود به تور ۳۶۰°'**
+  String get enterTour;
+
+  /// No description provided for @enterFlat.
+  ///
+  /// In fa, this message translates to:
+  /// **'مشاهده‌ی عکس'**
+  String get enterFlat;
+
+  /// No description provided for @attribution.
+  ///
+  /// In fa, this message translates to:
+  /// **'تصویر: {author} · {license}'**
+  String attribution(String author, String license);
 
   /// No description provided for @close.
   ///
@@ -506,11 +626,23 @@ abstract class AppLocalizations {
   /// **'موردی پیدا نشد.'**
   String get noResults;
 
+  /// No description provided for @settingsTitle.
+  ///
+  /// In fa, this message translates to:
+  /// **'تنظیمات'**
+  String get settingsTitle;
+
   /// No description provided for @language.
   ///
   /// In fa, this message translates to:
   /// **'زبان'**
   String get language;
+
+  /// No description provided for @appLanguage.
+  ///
+  /// In fa, this message translates to:
+  /// **'زبان برنامه'**
+  String get appLanguage;
 
   /// No description provided for @displayData.
   ///
@@ -584,12 +716,6 @@ abstract class AppLocalizations {
   /// **'نمایش دوباره‌ی راهنما'**
   String get showGuide;
 
-  /// No description provided for @account.
-  ///
-  /// In fa, this message translates to:
-  /// **'حساب'**
-  String get account;
-
   /// No description provided for @logout.
   ///
   /// In fa, this message translates to:
@@ -599,7 +725,7 @@ abstract class AppLocalizations {
   /// No description provided for @versionLine.
   ///
   /// In fa, this message translates to:
-  /// **'نسخه ۰٫۱ · نسخه‌ی تور: {version}'**
+  /// **'نسخه ۰٫۱ · نسخه‌ی تور: {version}\nتصاویر از منابع با مجوز آزاد؛ فهرست کامل در بخش مجوزها.'**
   String versionLine(String version);
 
   /// No description provided for @contentLicenses.
@@ -651,8 +777,7 @@ abstract class AppLocalizations {
   String get retry;
 }
 
-class _AppLocalizationsDelegate
-    extends LocalizationsDelegate<AppLocalizations> {
+class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
   const _AppLocalizationsDelegate();
 
   @override
@@ -661,8 +786,7 @@ class _AppLocalizationsDelegate
   }
 
   @override
-  bool isSupported(Locale locale) =>
-      <String>['en', 'fa'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>['en', 'fa'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;

@@ -12,8 +12,9 @@ final settingsStoreProvider = Provider((ref) => SettingsStore(ref.watch(prefsPro
 final repositoryProvider = Provider((ref) => TourRepository());
 
 final tourProvider = FutureProvider<Tour>((ref) => ref.watch(repositoryProvider).loadTour());
-final manifestProvider =
-    FutureProvider<Map<String, AssetLicense>>((ref) => ref.watch(repositoryProvider).loadManifest());
+final manifestProvider = FutureProvider<Map<String, AssetLicense>>(
+  (ref) => ref.watch(repositoryProvider).loadManifest(),
+);
 
 class SettingsController extends Notifier<AppSettings> {
   @override
@@ -33,7 +34,7 @@ class AuthController extends Notifier<String?> {
   String? build() => ref.watch(settingsStoreProvider).phone;
 
   bool verify(String phone, String code) {
-    if (!isValidPhone(phone) || normalizePhone(code) != demoOtp) return false;
+    if (!isValidPhone(phone) || asciiDigits(code) != demoOtp) return false;
     state = phone;
     ref.read(settingsStoreProvider).setPhone(phone);
     return true;

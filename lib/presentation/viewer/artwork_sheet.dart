@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -8,25 +10,55 @@ import '../../l10n/app_localizations.dart';
 import '../providers.dart';
 import '../widgets/common.dart';
 
+/// Artwork details over a dimmed tour, with a floating close button (design).
 Future<void> showArtworkSheet(BuildContext context, TourNode node, Artwork artwork) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
-    showDragHandle: true,
-    builder: (_) => DraggableScrollableSheet(
-      expand: false,
-      initialChildSize: 0.8,
-      maxChildSize: 0.95,
-      builder: (context, scroll) => ArtworkSheet(node: node, artwork: artwork, scroll: scroll),
-    ),
+    useSafeArea: false,
+    barrierColor: AppColors.barrier,
+    backgroundColor: Colors.transparent,
+    builder: (context) {
+      final mq = MediaQuery.of(context);
+      final height = math.min(mq.size.height * 680 / 844, mq.size.height - mq.padding.top - 64);
+      return SizedBox(
+        height: mq.size.height,
+        child: Column(
+          children: [
+            Expanded(
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => Navigator.pop(context),
+                child: Align(
+                  alignment: AlignmentDirectional.topStart,
+                  child: Padding(
+                    padding: EdgeInsetsDirectional.only(start: 16, top: mq.padding.top + 8),
+                    child: RoundIconButton(
+                      icon: Icons.close,
+                      label: AppLocalizations.of(context).close,
+                      background: AppColors.scrimStrong,
+                      iconSize: 20,
+                      onPressed: () => Navigator.pop(context),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            SizedBox(
+              height: height,
+              child: ArtworkSheet(node: node, artwork: artwork),
+            ),
+          ],
+        ),
+      );
+    },
   );
 }
 
 class ArtworkSheet extends ConsumerStatefulWidget {
-  const ArtworkSheet({super.key, required this.node, required this.artwork, this.scroll});
+  const ArtworkSheet({super.key, required this.node, required this.artwork});
   final TourNode node;
   final Artwork artwork;
-  final ScrollController? scroll;
 
   @override
   ConsumerState<ArtworkSheet> createState() => _ArtworkSheetState();
@@ -42,104 +74,124 @@ class _ArtworkSheetState extends ConsumerState<ArtworkSheet> {
     final lang = _descLang ?? appLang;
     final a = widget.artwork;
     final license = ref.watch(manifestProvider).value?[a.licenseId];
-    final showImage = license != null && license.displayable && a.imageUri.isNotEmpty;
+    final approved = license != null && license.displayable;
+    final showImage = approved && a.imageUri.isNotEmpty;
 
     return Semantics(
       label: l.artworkDetails,
       container: true,
-      child: ListView(
-        controller: widget.scroll,
-        padding: const EdgeInsets.fromLTRB(24, 0, 24, 28),
-        children: [
-          SizedBox(
-            height: 196,
-            child: showImage
-                ? ClipRRect(
-                    borderRadius: BorderRadius.circular(16),
-                    child: Image(
-                      image: imageFor(a.imageUri),
-                      fit: BoxFit.contain,
-                      semanticLabel: a.title,
-                      errorBuilder: (_, _, _) => StripedPlaceholder(child: Text(l.errorImage)),
-                    ),
-                  )
-                : StripedPlaceholder(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 24),
-                      child: Text(
-                        l.imagePending,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(fontSize: 14, height: 1.7, color: AppColors.text2),
+      scopesRoute: true,
+      explicitChildNodes: true,
+      child: Container(
+        decoration: const BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        ),
+        child: ListView(
+          padding: EdgeInsets.fromLTRB(24, 12, 24, 28 + MediaQuery.paddingOf(context).bottom),
+          children: [
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(color: AppColors.handle, borderRadius: BorderRadius.circular(2)),
+              ),
+            ),
+            const SizedBox(height: 18),
+            SizedBox(
+              height: 196,
+              child: showImage
+                  ? ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: Image(
+                        image: imageFor(a.imageUri),
+                        fit: BoxFit.contain,
+                        semanticLabel: a.title,
+                        errorBuilder: (_, _, _) => StripedPlaceholder(border: true, child: Text(l.errorImage)),
+                      ),
+                    )
+                  : StripedPlaceholder(
+                      border: true,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 24),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Icons.lock_outline, size: 28, color: AppColors.text3),
+                            const SizedBox(height: 8),
+                            Text(
+                              l.imagePending,
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(fontSize: 14, height: 1.7, color: AppColors.text2),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
+            ),
+            const SizedBox(height: 18),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Semantics(
+                        header: true,
+                        child: Text(
+                          a.title,
+                          style: const TextStyle(fontSize: 22, height: 1.5, fontWeight: FontWeight.w800),
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(a.artist, style: const TextStyle(fontSize: 15, color: AppColors.text2)),
+                    ],
                   ),
-          ),
-          const SizedBox(height: 18),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(a.title, style: const TextStyle(fontSize: 22, height: 1.5, fontWeight: FontWeight.w800)),
-                    Text(a.artist, style: const TextStyle(fontSize: 15, color: AppColors.text2)),
-                  ],
                 ),
-              ),
-              const SizedBox(width: 12),
-              Semantics(
-                label: l.descLang,
-                child: SegmentedButton<String>(
-                  showSelectedIcon: false,
-                  segments: const [
-                    ButtonSegment(value: 'fa', label: Text('فا')),
-                    ButtonSegment(value: 'en', label: Text('EN')),
-                  ],
-                  selected: {lang},
-                  onSelectionChanged: (s) => setState(() => _descLang = s.first),
+                const SizedBox(width: 12),
+                Segmented<String>(
+                  label: l.descLang,
+                  values: const ['fa', 'en'],
+                  labels: const ['فا', 'EN'],
+                  selected: lang,
+                  onChanged: (v) => setState(() => _descLang = v),
+                  height: 40,
+                  padding: 3,
+                  background: AppColors.ground,
+                  expand: false,
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 18),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              _Tag(l.yearLabel(a.year)),
-              _Tag('${l.floorN(fmtNum(context, widget.node.floor))} · ${widget.node.title(appLang)}'),
-            ],
-          ),
-          const SizedBox(height: 18),
-          Text(
-            a.description(lang),
-            textDirection: lang == 'en' ? TextDirection.ltr : TextDirection.rtl,
-            style: const TextStyle(fontSize: 15, height: 1.9, color: AppColors.body),
-          ),
-          const SizedBox(height: 18),
-          _LicenseNote(
-            text: license != null && license.displayable
-                ? l.licenseLine(license.license, license.attributionText)
-                : l.licensePending,
-            pending: license == null || !license.displayable,
-          ),
-        ],
+              ],
+            ),
+            const SizedBox(height: 18),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                Tag(l.yearLabel(a.year), fontSize: 13, radius: 10),
+                Tag(
+                  '${l.floorN(fmtNum(context, widget.node.floor))} · ${widget.node.title(appLang)}',
+                  fontSize: 13,
+                  radius: 10,
+                ),
+              ],
+            ),
+            const SizedBox(height: 18),
+            Text(
+              a.description(lang),
+              textDirection: lang == 'en' ? TextDirection.ltr : TextDirection.rtl,
+              style: const TextStyle(fontSize: 15, height: 1.9, color: AppColors.body),
+            ),
+            const SizedBox(height: 18),
+            _LicenseNote(
+              text: approved ? l.licenseLine(license.license, license.attributionText) : l.licensePending,
+              pending: !approved,
+            ),
+          ],
+        ),
       ),
     );
   }
-}
-
-class _Tag extends StatelessWidget {
-  const _Tag(this.text);
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-        decoration: BoxDecoration(color: AppColors.surface2, borderRadius: BorderRadius.circular(10)),
-        child: Text(text, style: const TextStyle(fontSize: 13, color: AppColors.text2)),
-      );
 }
 
 class _LicenseNote extends StatelessWidget {
@@ -149,7 +201,7 @@ class _LicenseNote extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = pending ? AppColors.warn : AppColors.accent;
+    final c = pending ? AppColors.warn : AppColors.here;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
@@ -160,9 +212,17 @@ class _LicenseNote extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(pending ? Icons.hourglass_top : Icons.verified_outlined, size: 18, color: c),
+          Padding(
+            padding: const EdgeInsets.only(top: 3),
+            child: Icon(pending ? Icons.error_outline : Icons.verified_outlined, size: 20, color: c),
+          ),
           const SizedBox(width: 10),
-          Expanded(child: Text(text, style: const TextStyle(fontSize: 13, height: 1.7, color: AppColors.text2))),
+          Expanded(
+            child: Text(
+              text,
+              style: TextStyle(fontSize: 13, height: 1.7, color: pending ? AppColors.warnText : AppColors.text2),
+            ),
+          ),
         ],
       ),
     );

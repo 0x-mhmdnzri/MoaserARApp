@@ -28,19 +28,14 @@ class TourFormatException implements Exception {
 enum PanoramaType { equirectangular, flatPhoto }
 
 class Hotspot {
-  const Hotspot({
-    required this.targetNodeId,
-    required this.yaw,
-    required this.pitch,
-    required this.label,
-  });
+  const Hotspot({required this.targetNodeId, required this.yaw, required this.pitch, required this.label});
 
   factory Hotspot.fromJson(Map<String, dynamic> j) => Hotspot(
-        targetNodeId: _str(j, 'target_node_id'),
-        yaw: _num(j, 'yaw'),
-        pitch: _num(j, 'pitch'),
-        label: _str(j, 'label'),
-      );
+    targetNodeId: _str(j, 'target_node_id'),
+    yaw: _num(j, 'yaw'),
+    pitch: _num(j, 'pitch'),
+    label: _str(j, 'label'),
+  );
 
   final String targetNodeId;
   final double yaw;
@@ -63,17 +58,17 @@ class Artwork {
   });
 
   factory Artwork.fromJson(Map<String, dynamic> j) => Artwork(
-        id: _str(j, 'id'),
-        title: _str(j, 'title'),
-        artist: _str(j, 'artist'),
-        year: _str(j, 'year'),
-        descriptionFa: _str(j, 'description_fa'),
-        descriptionEn: _str(j, 'description_en'),
-        yaw: _num(j, 'yaw'),
-        pitch: _num(j, 'pitch'),
-        imageUri: (j['image_uri'] as String?) ?? '',
-        licenseId: (j['license_id'] as String?) ?? '',
-      );
+    id: _str(j, 'id'),
+    title: _str(j, 'title'),
+    artist: _str(j, 'artist'),
+    year: _str(j, 'year'),
+    descriptionFa: _str(j, 'description_fa'),
+    descriptionEn: _str(j, 'description_en'),
+    yaw: _num(j, 'yaw'),
+    pitch: _num(j, 'pitch'),
+    imageUri: (j['image_uri'] as String?) ?? '',
+    licenseId: (j['license_id'] as String?) ?? '',
+  );
 
   final String id;
   final String title;
@@ -103,6 +98,7 @@ class TourNode {
     required this.minimapY,
     required this.hotspots,
     required this.artworks,
+    this.capturedAt = '',
   });
 
   factory TourNode.fromJson(Map<String, dynamic> j) {
@@ -127,6 +123,7 @@ class TourNode {
       minimapY: _num(pos, 'y'),
       hotspots: _list(j, 'hotspots').map(Hotspot.fromJson).toList(),
       artworks: _list(j, 'artworks').map(Artwork.fromJson).toList(),
+      capturedAt: (j['captured_at'] as String?) ?? '',
     );
   }
 
@@ -144,6 +141,9 @@ class TourNode {
   final double minimapY;
   final List<Hotspot> hotspots;
   final List<Artwork> artworks;
+
+  /// Capture date as written by the content team; empty = unknown (TODO).
+  final String capturedAt;
 
   String title(String lang) => lang == 'en' ? titleEn : titleFa;
 }
@@ -207,6 +207,7 @@ class Tour {
 class AssetLicense {
   const AssetLicense({
     required this.id,
+    required this.path,
     required this.sourceUrl,
     required this.license,
     required this.author,
@@ -215,18 +216,22 @@ class AssetLicense {
   });
 
   factory AssetLicense.fromJson(Map<String, dynamic> j) => AssetLicense(
-        id: _str(j, 'id'),
-        sourceUrl: (j['source_url'] as String?) ?? '',
-        license: _str(j, 'license'),
-        author: (j['author'] as String?) ?? '',
-        attributionText: (j['attribution_text'] as String?) ?? '',
-        retrievedAt: (j['retrieved_at'] as String?) ?? '',
-      );
+    id: _str(j, 'id'),
+    path: (j['path'] as String?) ?? '',
+    sourceUrl: (j['source_url'] as String?) ?? '',
+    license: _str(j, 'license'),
+    author: (j['author'] as String?) ?? '',
+    attributionText: (j['attribution_text'] as String?) ?? '',
+    retrievedAt: (j['retrieved_at'] as String?) ?? '',
+  );
 
   /// Licenses we may show in the app.
   static const open = {'CC0', 'CC-BY-4.0', 'CC-BY-SA-4.0', 'CC-BY-3.0', 'CC-BY-SA-3.0', 'PD', 'OFL-1.1'};
 
   final String id;
+
+  /// Asset path or URL this record covers (matches `panorama_uri` without `asset:`).
+  final String path;
   final String sourceUrl;
   final String license;
   final String author;
@@ -255,4 +260,13 @@ Iterable<Map<String, dynamic>> _list(Map<String, dynamic> j, String k) {
     if (e is Map<String, dynamic>) return e;
     throw TourFormatException('"$k" items must be objects');
   });
+}
+
+/// Manifest record covering a panorama/image URI, or null if none.
+AssetLicense? licenseForUri(Map<String, AssetLicense> manifest, String uri) {
+  final p = uri.startsWith('asset:') ? uri.substring(6) : uri;
+  for (final e in manifest.values) {
+    if (e.path == p) return e;
+  }
+  return null;
 }

@@ -10,17 +10,24 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'Tehran Museum of Contemporary Art\nVirtual Tour';
+  String get appTitle => 'Tehran Museum of\nContemporary Art Virtual Tour';
 
   @override
   String get appTitleShort => 'TMOCA VIRTUAL TOUR';
 
   @override
-  String get splashTagline =>
-      'Walk through the museum from anywhere, look around and read about the artworks.';
+  String get splashTagline => 'Walk through the museum from anywhere, look around and read about the artworks.';
 
   @override
   String get splashLoading => 'Preparing the tour…';
+
+  @override
+  String get splashProgress => 'Loading progress';
+
+  @override
+  String percent(String n) {
+    return '$n%';
+  }
 
   @override
   String get splashStart => 'Start tour';
@@ -38,8 +45,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get next => 'Next';
 
   @override
-  String onboardingStep(String step) {
-    return 'Guide · $step of 2';
+  String onboardingStep(String step, String total) {
+    return 'Guide · $step of $total';
   }
 
   @override
@@ -84,35 +91,56 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ob2Enter => 'Enter the museum';
 
   @override
-  String get loginTitle => 'Sign in with your mobile number';
+  String get loginTitle => 'Sign in or sign up';
 
   @override
-  String get loginBody =>
-      'Enter your mobile number to receive a verification code.';
+  String get loginBody => 'Enter your mobile number. We\'ll text you a 6-digit verification code.';
 
   @override
   String get loginPhone => 'Mobile number';
 
   @override
-  String get loginPhoneHint => '09123456789';
+  String get loginPhoneHint => '912 345 6789';
 
   @override
-  String get loginPhoneError =>
-      'Mobile number must be 11 digits and start with 09.';
+  String get loginPhoneExample => 'Example: 09123456789 (leading zero optional)';
 
   @override
-  String get loginSend => 'Get code';
+  String get loginPhoneError => 'The number must start with 9 or 09 and have 10 or 11 digits.';
 
   @override
-  String get otpTitle => 'Verification code';
+  String get loginSend => 'Get verification code';
+
+  @override
+  String get loginTerms => 'By signing in you accept the terms of use and privacy policy.';
+
+  @override
+  String get otpBack => 'Back and edit number';
+
+  @override
+  String get otpTitle => 'Enter the verification code';
 
   @override
   String otpBody(String phone) {
-    return 'Enter the 6-digit code sent to $phone.';
+    return 'A 6-digit code was texted to $phone.';
   }
 
   @override
-  String get otpLabel => '6-digit code';
+  String get otpEdit => 'Edit number';
+
+  @override
+  String get otpLabel => '6-digit verification code';
+
+  @override
+  String otpResendIn(String time) {
+    return 'Resend code in $time';
+  }
+
+  @override
+  String get otpResend => 'Resend';
+
+  @override
+  String get otpResent => 'Code sent again (demo: 123456).';
 
   @override
   String get otpDemoHint => 'Demo build: the code is 123456.';
@@ -124,13 +152,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get otpVerify => 'Verify and sign in';
 
   @override
-  String get otpChangePhone => 'Change number';
+  String get backToMap => 'Back to map';
 
   @override
-  String get searchLabel => 'Places list and search';
+  String get compass => 'Compass; tap to face north';
 
   @override
-  String get settings => 'Settings';
+  String nodeSubtitle(String floor, String date) {
+    return '$floor · captured: $date';
+  }
+
+  @override
+  String get dateTodo => '[date — TODO]';
+
+  @override
+  String get settings => 'Settings and account';
 
   @override
   String floorN(String n) {
@@ -138,12 +174,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String nodeOfTotal(String i, String total) {
-    return 'Place $i of $total';
-  }
+  String get floor => 'Floor';
 
   @override
   String get badge360 => '360°';
+
+  @override
+  String get photo360 => '360° photo';
 
   @override
   String get badgeFlat => 'Flat photo';
@@ -171,8 +208,39 @@ class AppLocalizationsEn extends AppLocalizations {
   String get map => 'Map';
 
   @override
-  String mapLabel(String floor) {
-    return '$floor map; tap to jump to another place';
+  String get mapLabel => 'Map; tap to see all photo points';
+
+  @override
+  String mapA11y(String floor) {
+    return '$floor map with captured routes';
+  }
+
+  @override
+  String get mapSearch => 'Search the museum';
+
+  @override
+  String get routeLegend => 'Captured route';
+
+  @override
+  String get preview => 'Preview';
+
+  @override
+  String artCount(String n) {
+    return '$n artworks';
+  }
+
+  @override
+  String get noArt => 'No artworks';
+
+  @override
+  String get enterTour => 'Enter 360° tour';
+
+  @override
+  String get enterFlat => 'View photo';
+
+  @override
+  String attribution(String author, String license) {
+    return 'Image: $author · $license';
   }
 
   @override
@@ -190,12 +258,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get imagePending =>
-      'This artwork\'s image is hidden until its license is confirmed';
+  String get imagePending => 'This artwork\'s image is hidden until its license is confirmed';
 
   @override
-  String get licensePending =>
-      'License: under review (LICENSE_TODO) · source and attribution shown after approval.';
+  String get licensePending => 'License: under review (LICENSE_TODO) · source and attribution shown after approval.';
 
   @override
   String licenseLine(String license, String attribution) {
@@ -241,7 +307,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noResults => 'Nothing found.';
 
   @override
+  String get settingsTitle => 'Settings';
+
+  @override
   String get language => 'Language';
+
+  @override
+  String get appLanguage => 'App language';
 
   @override
   String get displayData => 'Display and data';
@@ -280,14 +352,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get showGuide => 'Show the guide again';
 
   @override
-  String get account => 'Account';
-
-  @override
   String get logout => 'Sign out';
 
   @override
   String versionLine(String version) {
-    return 'Version 0.1 · tour version: $version';
+    return 'Version 0.1 · tour version: $version\nImages from openly licensed sources; full list under licenses.';
   }
 
   @override
@@ -309,8 +378,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorImage => 'This place\'s image is not available.';
 
   @override
-  String get errorNeedsWifi =>
-      'This place is not saved yet and downloads are set to Wi-Fi only.';
+  String get errorNeedsWifi => 'This place is not saved yet and downloads are set to Wi-Fi only.';
 
   @override
   String get retry => 'Try again';

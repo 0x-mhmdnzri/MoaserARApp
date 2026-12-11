@@ -1,122 +1,159 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/theme.dart';
 import '../../data/settings_store.dart';
 import '../../l10n/app_localizations.dart';
-import '../providers.dart';
+import '../widgets/common.dart';
 
-/// Demo sign-in: phone number, then OTP. Only [demoOtp] is accepted; no SMS is sent.
-class LoginPage extends ConsumerStatefulWidget {
+/// Step 1 of demo sign-in: mobile number. No SMS is sent; see [demoOtp].
+class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
 
   @override
-  ConsumerState<LoginPage> createState() => _LoginPageState();
+  State<LoginPage> createState() => _LoginPageState();
 }
 
-class _LoginPageState extends ConsumerState<LoginPage> {
+class _LoginPageState extends State<LoginPage> {
   final _phone = TextEditingController();
-  final _otp = TextEditingController();
-  String? _sentTo;
+  final _focus = FocusNode();
   String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _focus.addListener(() => setState(() {}));
+  }
 
   @override
   void dispose() {
     _phone.dispose();
-    _otp.dispose();
+    _focus.dispose();
     super.dispose();
   }
 
   void _send() {
     final p = normalizePhone(_phone.text);
-    setState(() {
-      if (isValidPhone(p)) {
-        _sentTo = p;
-        _error = null;
-      } else {
-        _error = AppLocalizations.of(context).loginPhoneError;
-      }
-    });
-  }
-
-  void _verify() {
-    final ok = ref.read(authProvider.notifier).verify(_sentTo!, _otp.text);
-    if (ok) {
-      context.go('/tour');
-    } else {
-      setState(() => _error = AppLocalizations.of(context).otpError);
+    if (!isValidPhone(p)) {
+      setState(() => _error = AppLocalizations.of(context).loginPhoneError);
+      return;
     }
+    setState(() => _error = null);
+    context.push('/otp', extra: p);
   }
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final otpStep = _sentTo != null;
+    final border = _error != null ? AppColors.danger : (_focus.hasFocus ? AppColors.text : AppColors.line);
     return Scaffold(
       body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(24, 72, 24, 32),
-          children: [
-            const Icon(Icons.phone_iphone, size: 48, color: AppColors.accent),
-            const SizedBox(height: 24),
-            Text(otpStep ? l.otpTitle : l.loginTitle,
-                style: const TextStyle(fontSize: 26, height: 1.5, fontWeight: FontWeight.w800)),
-            const SizedBox(height: 8),
-            Text(
-              otpStep ? l.otpBody(_sentTo!) : l.loginBody,
-              style: const TextStyle(fontSize: 15, height: 1.9, color: AppColors.text2),
-            ),
-            const SizedBox(height: 28),
-            if (!otpStep)
-              TextField(
-                key: const Key('phone'),
-                controller: _phone,
-                keyboardType: TextInputType.phone,
-                textDirection: TextDirection.ltr,
-                autofillHints: const [AutofillHints.telephoneNumber],
-                inputFormatters: [LengthLimitingTextInputFormatter(16)],
-                decoration: InputDecoration(labelText: l.loginPhone, hintText: l.loginPhoneHint, errorText: _error),
-                onSubmitted: (_) => _send(),
-              )
-            else ...[
-              TextField(
-                key: const Key('otp'),
-                controller: _otp,
-                keyboardType: TextInputType.number,
-                textDirection: TextDirection.ltr,
-                textAlign: TextAlign.center,
-                autofillHints: const [AutofillHints.oneTimeCode],
-                inputFormatters: [LengthLimitingTextInputFormatter(6)],
-                style: const TextStyle(fontSize: 22, letterSpacing: 8),
-                decoration: InputDecoration(labelText: l.otpLabel, errorText: _error),
-                onSubmitted: (_) => _verify(),
-              ),
-              const SizedBox(height: 12),
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: AppColors.warn.withValues(alpha: 0.1),
-                  border: Border.all(color: AppColors.warn.withValues(alpha: 0.35)),
-                  borderRadius: BorderRadius.circular(14),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 48, 24, 24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: SingleChildScrollView(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      ExcludeSemantics(
+                        child: Container(
+                          width: 56,
+                          height: 56,
+                          decoration: BoxDecoration(
+                            color: AppColors.surface,
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(color: AppColors.line),
+                          ),
+                          child: const Icon(Icons.smartphone, size: 28, color: AppColors.text),
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                      Semantics(
+                        header: true,
+                        child: Text(
+                          l.loginTitle,
+                          style: const TextStyle(fontSize: 26, height: 1.5, fontWeight: FontWeight.w800),
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                      Text(l.loginBody, style: const TextStyle(fontSize: 15, height: 1.9, color: AppColors.text2)),
+                      const SizedBox(height: 32),
+                      Text(l.loginPhone, style: const TextStyle(fontSize: 14, color: AppColors.text2)),
+                      const SizedBox(height: 10),
+                      Directionality(
+                        textDirection: TextDirection.ltr,
+                        child: Container(
+                          height: 60,
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          decoration: BoxDecoration(
+                            color: AppColors.surface,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(width: 2, color: border),
+                          ),
+                          child: Row(
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.only(right: 12),
+                                decoration: const BoxDecoration(
+                                  border: Border(right: BorderSide(color: AppColors.lineStrong)),
+                                ),
+                                child: const Text(
+                                  '+98',
+                                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.w500, color: AppColors.text2),
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: TextField(
+                                  key: const Key('phone'),
+                                  controller: _phone,
+                                  focusNode: _focus,
+                                  keyboardType: TextInputType.phone,
+                                  autofillHints: const [AutofillHints.telephoneNumber],
+                                  inputFormatters: [LengthLimitingTextInputFormatter(16)],
+                                  textInputAction: TextInputAction.done,
+                                  style: const TextStyle(fontSize: 19, letterSpacing: 1.1),
+                                  decoration: InputDecoration(
+                                    border: InputBorder.none,
+                                    hintText: l.loginPhoneHint,
+                                    hintStyle: const TextStyle(color: AppColors.muted),
+                                  ),
+                                  onChanged: (_) {
+                                    if (_error != null) setState(() => _error = null);
+                                  },
+                                  onSubmitted: (_) => _send(),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Semantics(
+                        liveRegion: _error != null,
+                        child: Text(
+                          _error ?? l.loginPhoneExample,
+                          style: TextStyle(fontSize: 13, color: _error != null ? AppColors.danger : AppColors.text3),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-                child: Text(l.otpDemoHint, style: const TextStyle(fontSize: 13, color: AppColors.warnText)),
+              ),
+              const SizedBox(height: 16),
+              PrimaryButton(label: l.loginSend, onPressed: _send),
+              const SizedBox(height: 16),
+              Text(
+                l.loginTerms,
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 13, height: 1.9, color: AppColors.text3),
               ),
             ],
-            const SizedBox(height: 24),
-            FilledButton(onPressed: otpStep ? _verify : _send, child: Text(otpStep ? l.otpVerify : l.loginSend)),
-            if (otpStep)
-              TextButton(
-                style: TextButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-                onPressed: () => setState(() {
-                  _sentTo = null;
-                  _otp.clear();
-                  _error = null;
-                }),
-                child: Text(l.otpChangePhone),
-              ),
-          ],
+          ),
         ),
       ),
     );

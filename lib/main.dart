@@ -14,11 +14,7 @@ Future<void> main() async {
   PaintingBinding.instance.imageCache.maximumSizeBytes = 64 << 20;
   final prefs = await SharedPreferences.getInstance();
   runApp(
-    ProviderScope(
-      retry: (_, _) => null,
-      overrides: [prefsProvider.overrideWithValue(prefs)],
-      child: const TourApp(),
-    ),
+    ProviderScope(retry: (_, _) => null, overrides: [prefsProvider.overrideWithValue(prefs)], child: const TourApp()),
   );
 }
 

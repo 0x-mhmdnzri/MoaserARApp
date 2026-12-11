@@ -23,6 +23,7 @@
         "panorama_type": { "enum": ["equirectangular", "flat_photo"] },
         "initial_yaw": { "type": "number", "minimum": -180, "maximum": 180 },
         "initial_pitch": { "type": "number", "minimum": -90, "maximum": 90 },
+        "captured_at": { "type": "string", "description": "Optional capture date shown in the viewer; empty or missing shows a TODO placeholder." },
         "minimap_position": {
           "type": "object",
           "required": ["x", "y"],

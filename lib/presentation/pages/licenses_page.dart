@@ -20,12 +20,12 @@ class LicensesPage extends ConsumerWidget {
     final pending = tour?.artworks.where((e) => !(manifest[e.$2.licenseId]?.displayable ?? false)).toList() ?? [];
 
     Widget title(String t) => Padding(
-          padding: const EdgeInsets.only(top: 20, bottom: 8),
-          child: Semantics(
-            header: true,
-            child: Text(t, style: const TextStyle(fontSize: 13, color: AppColors.text3)),
-          ),
-        );
+      padding: const EdgeInsets.only(top: 20, bottom: 8),
+      child: Semantics(
+        header: true,
+        child: Text(t, style: const TextStyle(fontSize: 13, color: AppColors.text3)),
+      ),
+    );
 
     return Scaffold(
       body: SafeArea(

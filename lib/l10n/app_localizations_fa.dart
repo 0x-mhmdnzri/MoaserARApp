@@ -10,17 +10,24 @@ class AppLocalizationsFa extends AppLocalizations {
   AppLocalizationsFa([String locale = 'fa']) : super(locale);
 
   @override
-  String get appTitle => 'تور مجازی موزه هنرهای معاصر تهران';
+  String get appTitle => 'تور مجازی\nموزه هنرهای معاصر تهران';
 
   @override
   String get appTitleShort => 'TMOCA VIRTUAL TOUR';
 
   @override
-  String get splashTagline =>
-      'از هر جا در موزه قدم بزنید، به اطراف نگاه کنید و درباره‌ی آثار بخوانید.';
+  String get splashTagline => 'از هر جا در موزه قدم بزنید، به اطراف نگاه کنید و درباره‌ی آثار بخوانید.';
 
   @override
   String get splashLoading => 'در حال آماده‌سازی تور…';
+
+  @override
+  String get splashProgress => 'پیشرفت بارگذاری';
+
+  @override
+  String percent(String n) {
+    return '$n٪';
+  }
 
   @override
   String get splashStart => 'شروع تور';
@@ -38,8 +45,8 @@ class AppLocalizationsFa extends AppLocalizations {
   String get next => 'بعدی';
 
   @override
-  String onboardingStep(String step) {
-    return 'راهنما · $step از ۲';
+  String onboardingStep(String step, String total) {
+    return 'راهنما · $step از $total';
   }
 
   @override
@@ -84,34 +91,56 @@ class AppLocalizationsFa extends AppLocalizations {
   String get ob2Enter => 'ورود به موزه';
 
   @override
-  String get loginTitle => 'ورود با شماره همراه';
+  String get loginTitle => 'ورود یا ثبت‌نام';
 
   @override
-  String get loginBody =>
-      'شماره همراه خود را وارد کنید تا کد تأیید برایتان ارسال شود.';
+  String get loginBody => 'شماره‌ی موبایل خود را وارد کنید. یک کد تأیید ۶ رقمی برایتان پیامک می‌شود.';
 
   @override
-  String get loginPhone => 'شماره همراه';
+  String get loginPhone => 'شماره‌ی موبایل';
 
   @override
-  String get loginPhoneHint => '۰۹۱۲۳۴۵۶۷۸۹';
+  String get loginPhoneHint => '912 345 6789';
 
   @override
-  String get loginPhoneError => 'شماره همراه باید ۱۱ رقم و با ۰۹ شروع شود.';
+  String get loginPhoneExample => 'مثال: ۰۹۱۲۳۴۵۶۷۸۹ (صفر اول لازم نیست)';
 
   @override
-  String get loginSend => 'دریافت کد';
+  String get loginPhoneError => 'شماره‌ی موبایل باید با ۹ یا ۰۹ شروع شود و ۱۰ یا ۱۱ رقم باشد.';
 
   @override
-  String get otpTitle => 'کد تأیید';
+  String get loginSend => 'دریافت کد تأیید';
+
+  @override
+  String get loginTerms => 'با ورود، شرایط استفاده و حریم خصوصی را می‌پذیرید.';
+
+  @override
+  String get otpBack => 'بازگشت و ویرایش شماره';
+
+  @override
+  String get otpTitle => 'کد تأیید را وارد کنید';
 
   @override
   String otpBody(String phone) {
-    return 'کد ۶ رقمی ارسال‌شده به $phone را وارد کنید.';
+    return 'کد ۶ رقمی به شماره‌ی $phone پیامک شد.';
   }
 
   @override
-  String get otpLabel => 'کد ۶ رقمی';
+  String get otpEdit => 'ویرایش شماره';
+
+  @override
+  String get otpLabel => 'کد تأیید ۶ رقمی';
+
+  @override
+  String otpResendIn(String time) {
+    return 'ارسال دوباره‌ی کد تا $time';
+  }
+
+  @override
+  String get otpResend => 'ارسال دوباره';
+
+  @override
+  String get otpResent => 'کد دوباره ارسال شد (نسخه‌ی نمایشی: ۱۲۳۴۵۶).';
 
   @override
   String get otpDemoHint => 'نسخه‌ی نمایشی: کد ۱۲۳۴۵۶ است.';
@@ -123,13 +152,21 @@ class AppLocalizationsFa extends AppLocalizations {
   String get otpVerify => 'تأیید و ورود';
 
   @override
-  String get otpChangePhone => 'تغییر شماره';
+  String get backToMap => 'بازگشت به نقشه';
 
   @override
-  String get searchLabel => 'فهرست مکان‌ها و جستجو';
+  String get compass => 'قطب‌نما؛ برای رو به شمال بزنید';
 
   @override
-  String get settings => 'تنظیمات';
+  String nodeSubtitle(String floor, String date) {
+    return '$floor · عکس‌برداری: $date';
+  }
+
+  @override
+  String get dateTodo => '[تاریخ — TODO]';
+
+  @override
+  String get settings => 'تنظیمات و حساب کاربری';
 
   @override
   String floorN(String n) {
@@ -137,12 +174,13 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
-  String nodeOfTotal(String i, String total) {
-    return 'مکان $i از $total';
-  }
+  String get floor => 'طبقه';
 
   @override
   String get badge360 => '۳۶۰°';
+
+  @override
+  String get photo360 => 'عکس ۳۶۰°';
 
   @override
   String get badgeFlat => 'عکس تخت';
@@ -170,8 +208,39 @@ class AppLocalizationsFa extends AppLocalizations {
   String get map => 'نقشه';
 
   @override
-  String mapLabel(String floor) {
-    return 'نقشه‌ی $floor؛ برای پرش به مکان دیگر بزنید';
+  String get mapLabel => 'نقشه؛ برای دیدن همه‌ی نقاط عکس بزنید';
+
+  @override
+  String mapA11y(String floor) {
+    return 'نقشه‌ی $floor با مسیرهای عکس‌برداری‌شده';
+  }
+
+  @override
+  String get mapSearch => 'جستجو در موزه';
+
+  @override
+  String get routeLegend => 'مسیر عکس‌برداری‌شده';
+
+  @override
+  String get preview => 'پیش‌نمایش';
+
+  @override
+  String artCount(String n) {
+    return '$n اثر';
+  }
+
+  @override
+  String get noArt => 'بدون اثر';
+
+  @override
+  String get enterTour => 'ورود به تور ۳۶۰°';
+
+  @override
+  String get enterFlat => 'مشاهده‌ی عکس';
+
+  @override
+  String attribution(String author, String license) {
+    return 'تصویر: $author · $license';
   }
 
   @override
@@ -192,8 +261,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get imagePending => 'تصویر این اثر تا تأیید مجوز نمایش داده نمی‌شود';
 
   @override
-  String get licensePending =>
-      'مجوز: در انتظار بررسی (LICENSE_TODO) · منبع و انتساب پس از تأیید نمایش داده می‌شود.';
+  String get licensePending => 'مجوز: در انتظار بررسی (LICENSE_TODO) · منبع و انتساب پس از تأیید نمایش داده می‌شود.';
 
   @override
   String licenseLine(String license, String attribution) {
@@ -239,7 +307,13 @@ class AppLocalizationsFa extends AppLocalizations {
   String get noResults => 'موردی پیدا نشد.';
 
   @override
+  String get settingsTitle => 'تنظیمات';
+
+  @override
   String get language => 'زبان';
+
+  @override
+  String get appLanguage => 'زبان برنامه';
 
   @override
   String get displayData => 'نمایش و داده';
@@ -278,14 +352,11 @@ class AppLocalizationsFa extends AppLocalizations {
   String get showGuide => 'نمایش دوباره‌ی راهنما';
 
   @override
-  String get account => 'حساب';
-
-  @override
   String get logout => 'خروج از حساب';
 
   @override
   String versionLine(String version) {
-    return 'نسخه ۰٫۱ · نسخه‌ی تور: $version';
+    return 'نسخه ۰٫۱ · نسخه‌ی تور: $version\nتصاویر از منابع با مجوز آزاد؛ فهرست کامل در بخش مجوزها.';
   }
 
   @override
@@ -307,8 +378,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get errorImage => 'تصویر این مکان در دسترس نیست.';
 
   @override
-  String get errorNeedsWifi =>
-      'این مکان هنوز ذخیره نشده و دانلود فقط با Wi-Fi مجاز است.';
+  String get errorNeedsWifi => 'این مکان هنوز ذخیره نشده و دانلود فقط با Wi-Fi مجاز است.';
 
   @override
   String get retry => 'تلاش دوباره';
