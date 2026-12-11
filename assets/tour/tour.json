@@ -1,149 +1,227 @@
 {
   "schema_version": 1,
-  "version": "0.1.0-placeholder",
-  "start_node_id": "f1_entrance",
+  "version": "0.2.0-floor1-photos",
+  "start_node_id": "f1_p01",
   "nodes": [
     {
-      "id": "f1_entrance",
-      "title_fa": "[ورودی — TODO]",
-      "title_en": "[Entrance — TODO]",
+      "id": "f1_p01",
+      "title_fa": "[نقطه‌ی ۱ — نام فضا TODO]",
+      "title_en": "[Point 1 — space name TODO]",
       "floor": 1,
-      "panorama_uri": "asset:assets/tour/panoramas/f1_entrance.jpg",
+      "panorama_uri": "asset:assets/tour/panoramas/f1_p01.webp",
       "panorama_type": "equirectangular",
-      "initial_yaw": 0,
+      "initial_yaw": 110.4,
       "initial_pitch": 0,
-      "minimap_position": { "x": 0.2, "y": 0.75 },
+      "minimap_position": {
+        "x": 0.592,
+        "y": 0.466
+      },
       "hotspots": [
-        { "target_node_id": "f1_gallery_a", "yaw": 0, "pitch": -15, "label": "[گالری الف — TODO]" },
-        { "target_node_id": "f1_corridor", "yaw": 90, "pitch": -15, "label": "[راهرو — TODO]" }
-      ],
-      "artworks": [
         {
-          "id": "aw_001",
-          "title": "[عنوان اثر ۱ — TODO]",
-          "artist": "[هنرمند — TODO]",
-          "year": "TODO",
-          "description_fa": "[توضیحات تأییدشده از منبع رسمی — TODO]",
-          "description_en": "[Verified description from an official source — TODO]",
-          "yaw": -60,
-          "pitch": 5,
-          "image_uri": "",
-          "license_id": ""
+          "target_node_id": "f1_p02",
+          "yaw": 110.4,
+          "pitch": -15,
+          "label": "[نقطه‌ی ۲ — نام فضا TODO]"
         }
-      ]
-    },
-    {
-      "id": "f1_gallery_a",
-      "title_fa": "[گالری الف — TODO]",
-      "title_en": "[Gallery A — TODO]",
-      "floor": 1,
-      "panorama_uri": "asset:assets/tour/panoramas/f1_gallery_a.jpg",
-      "panorama_type": "equirectangular",
-      "initial_yaw": 0,
-      "initial_pitch": 0,
-      "minimap_position": { "x": 0.35, "y": 0.3 },
-      "hotspots": [
-        { "target_node_id": "f1_entrance", "yaw": 180, "pitch": -15, "label": "[ورودی — TODO]" },
-        { "target_node_id": "f2_gallery_b", "yaw": 15, "pitch": -12, "label": "[پله به طبقه ۲ — TODO]" }
-      ],
-      "artworks": [
-        {
-          "id": "aw_002",
-          "title": "[عنوان اثر ۲ — TODO]",
-          "artist": "[هنرمند — TODO]",
-          "year": "TODO",
-          "description_fa": "[توضیحات تأییدشده از منبع رسمی — TODO]",
-          "description_en": "[Verified description from an official source — TODO]",
-          "yaw": -30,
-          "pitch": 5,
-          "image_uri": "",
-          "license_id": ""
-        },
-        {
-          "id": "aw_003",
-          "title": "[عنوان اثر ۳ — TODO]",
-          "artist": "[هنرمند — TODO]",
-          "year": "TODO",
-          "description_fa": "[توضیحات تأییدشده از منبع رسمی — TODO]",
-          "description_en": "[Verified description from an official source — TODO]",
-          "yaw": 120,
-          "pitch": 5,
-          "image_uri": "",
-          "license_id": ""
-        }
-      ]
-    },
-    {
-      "id": "f1_corridor",
-      "title_fa": "[راهرو — TODO]",
-      "title_en": "[Corridor — TODO]",
-      "floor": 1,
-      "panorama_uri": "asset:assets/tour/panoramas/f1_corridor.jpg",
-      "panorama_type": "flat_photo",
-      "initial_yaw": 0,
-      "initial_pitch": 0,
-      "minimap_position": { "x": 0.75, "y": 0.7 },
-      "hotspots": [
-        { "target_node_id": "f1_entrance", "yaw": -60, "pitch": -20, "label": "[ورودی — TODO]" }
       ],
       "artworks": []
     },
     {
-      "id": "f2_gallery_b",
-      "title_fa": "[گالری ب — TODO]",
-      "title_en": "[Gallery B — TODO]",
-      "floor": 2,
-      "panorama_uri": "asset:assets/tour/panoramas/f2_gallery_b.jpg",
+      "id": "f1_p02",
+      "title_fa": "[نقطه‌ی ۲ — نام فضا TODO]",
+      "title_en": "[Point 2 — space name TODO]",
+      "floor": 1,
+      "panorama_uri": "asset:assets/tour/panoramas/f1_p02.webp",
       "panorama_type": "equirectangular",
-      "initial_yaw": 0,
+      "initial_yaw": -45.7,
       "initial_pitch": 0,
-      "minimap_position": { "x": 0.3, "y": 0.4 },
+      "minimap_position": {
+        "x": 0.9,
+        "y": 0.581
+      },
       "hotspots": [
-        { "target_node_id": "f1_gallery_a", "yaw": 180, "pitch": -10, "label": "[پله به طبقه ۱ — TODO]" },
-        { "target_node_id": "f2_gallery_c", "yaw": -90, "pitch": -15, "label": "[گالری ج — TODO]" }
-      ],
-      "artworks": [
         {
-          "id": "aw_004",
-          "title": "[عنوان اثر ۴ — TODO]",
-          "artist": "[هنرمند — TODO]",
-          "year": "TODO",
-          "description_fa": "[توضیحات تأییدشده از منبع رسمی — TODO]",
-          "description_en": "[Verified description from an official source — TODO]",
-          "yaw": 30,
-          "pitch": 5,
-          "image_uri": "",
-          "license_id": ""
+          "target_node_id": "f1_p03",
+          "yaw": -45.7,
+          "pitch": -15,
+          "label": "[نقطه‌ی ۳ — نام فضا TODO]"
+        },
+        {
+          "target_node_id": "f1_p01",
+          "yaw": -69.6,
+          "pitch": -15,
+          "label": "[نقطه‌ی ۱ — نام فضا TODO]"
         }
-      ]
+      ],
+      "artworks": []
     },
     {
-      "id": "f2_gallery_c",
-      "title_fa": "[گالری ج — TODO]",
-      "title_en": "[Gallery C — TODO]",
-      "floor": 2,
-      "panorama_uri": "asset:assets/tour/panoramas/f2_gallery_c.jpg",
+      "id": "f1_p03",
+      "title_fa": "[نقطه‌ی ۳ — نام فضا TODO]",
+      "title_en": "[Point 3 — space name TODO]",
+      "floor": 1,
+      "panorama_uri": "asset:assets/tour/panoramas/f1_p03.webp",
       "panorama_type": "equirectangular",
-      "initial_yaw": 90,
+      "initial_yaw": 158.9,
       "initial_pitch": 0,
-      "minimap_position": { "x": 0.75, "y": 0.35 },
+      "minimap_position": {
+        "x": 0.665,
+        "y": 0.351
+      },
       "hotspots": [
-        { "target_node_id": "f2_gallery_b", "yaw": 90, "pitch": -15, "label": "[گالری ب — TODO]" }
-      ],
-      "artworks": [
         {
-          "id": "aw_005",
-          "title": "[عنوان اثر ۵ — TODO]",
-          "artist": "[هنرمند — TODO]",
-          "year": "TODO",
-          "description_fa": "[توضیحات تأییدشده از منبع رسمی — TODO]",
-          "description_en": "[Verified description from an official source — TODO]",
-          "yaw": 180,
-          "pitch": 5,
-          "image_uri": "",
-          "license_id": ""
+          "target_node_id": "f1_p04",
+          "yaw": 158.9,
+          "pitch": -15,
+          "label": "[نقطه‌ی ۴ — نام فضا TODO]"
+        },
+        {
+          "target_node_id": "f1_p02",
+          "yaw": 134.3,
+          "pitch": -15,
+          "label": "[نقطه‌ی ۲ — نام فضا TODO]"
         }
-      ]
+      ],
+      "artworks": []
+    },
+    {
+      "id": "f1_p04",
+      "title_fa": "[نقطه‌ی ۴ — نام فضا TODO]",
+      "title_en": "[Point 4 — space name TODO]",
+      "floor": 1,
+      "panorama_uri": "asset:assets/tour/panoramas/f1_p04.webp",
+      "panorama_type": "equirectangular",
+      "initial_yaw": -8.7,
+      "initial_pitch": 0,
+      "minimap_position": {
+        "x": 0.783,
+        "y": 0.658
+      },
+      "hotspots": [
+        {
+          "target_node_id": "f1_p05",
+          "yaw": -8.7,
+          "pitch": -15,
+          "label": "[نقطه‌ی ۵ — نام فضا TODO]"
+        },
+        {
+          "target_node_id": "f1_p03",
+          "yaw": -21.1,
+          "pitch": -15,
+          "label": "[نقطه‌ی ۳ — نام فضا TODO]"
+        }
+      ],
+      "artworks": []
+    },
+    {
+      "id": "f1_p05",
+      "title_fa": "[نقطه‌ی ۵ — نام فضا TODO]",
+      "title_en": "[Point 5 — space name TODO]",
+      "floor": 1,
+      "panorama_uri": "asset:assets/tour/panoramas/f1_p05.webp",
+      "panorama_type": "equirectangular",
+      "initial_yaw": -111.1,
+      "initial_pitch": 0,
+      "minimap_position": {
+        "x": 0.734,
+        "y": 0.333
+      },
+      "hotspots": [
+        {
+          "target_node_id": "f1_p06",
+          "yaw": -111.1,
+          "pitch": -15,
+          "label": "[نقطه‌ی ۶ — نام فضا TODO]"
+        },
+        {
+          "target_node_id": "f1_p04",
+          "yaw": 171.3,
+          "pitch": -15,
+          "label": "[نقطه‌ی ۴ — نام فضا TODO]"
+        }
+      ],
+      "artworks": []
+    },
+    {
+      "id": "f1_p06",
+      "title_fa": "[نقطه‌ی ۶ — نام فضا TODO]",
+      "title_en": "[Point 6 — space name TODO]",
+      "floor": 1,
+      "panorama_uri": "asset:assets/tour/panoramas/f1_p06.webp",
+      "panorama_type": "equirectangular",
+      "initial_yaw": -93.3,
+      "initial_pitch": 0,
+      "minimap_position": {
+        "x": 0.428,
+        "y": 0.451
+      },
+      "hotspots": [
+        {
+          "target_node_id": "f1_p07",
+          "yaw": -93.3,
+          "pitch": -15,
+          "label": "[نقطه‌ی ۷ — نام فضا TODO]"
+        },
+        {
+          "target_node_id": "f1_p05",
+          "yaw": 68.9,
+          "pitch": -15,
+          "label": "[نقطه‌ی ۵ — نام فضا TODO]"
+        }
+      ],
+      "artworks": []
+    },
+    {
+      "id": "f1_p07",
+      "title_fa": "[نقطه‌ی ۷ — نام فضا TODO]",
+      "title_en": "[Point 7 — space name TODO]",
+      "floor": 1,
+      "panorama_uri": "asset:assets/tour/panoramas/f1_p07.webp",
+      "panorama_type": "equirectangular",
+      "initial_yaw": 126.8,
+      "initial_pitch": 0,
+      "minimap_position": {
+        "x": 0.1,
+        "y": 0.47
+      },
+      "hotspots": [
+        {
+          "target_node_id": "f1_p08",
+          "yaw": 126.8,
+          "pitch": -15,
+          "label": "[نقطه‌ی ۸ — نام فضا TODO]"
+        },
+        {
+          "target_node_id": "f1_p06",
+          "yaw": 86.7,
+          "pitch": -15,
+          "label": "[نقطه‌ی ۶ — نام فضا TODO]"
+        }
+      ],
+      "artworks": []
+    },
+    {
+      "id": "f1_p08",
+      "title_fa": "[نقطه‌ی ۸ — نام فضا TODO]",
+      "title_en": "[Point 8 — space name TODO]",
+      "floor": 1,
+      "panorama_uri": "asset:assets/tour/panoramas/f1_p08.webp",
+      "panorama_type": "equirectangular",
+      "initial_yaw": 143.0,
+      "initial_pitch": 0,
+      "minimap_position": {
+        "x": 0.363,
+        "y": 0.667
+      },
+      "hotspots": [
+        {
+          "target_node_id": "f1_p07",
+          "yaw": -53.2,
+          "pitch": -15,
+          "label": "[نقطه‌ی ۷ — نام فضا TODO]"
+        }
+      ],
+      "artworks": []
     }
   ]
 }

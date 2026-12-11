@@ -24,13 +24,13 @@ Artworks are often still under copyright, even when the photo of the room is fre
 ## 2. Capture and format
 
 - Equirectangular, **exactly 2:1**. Recommended **4096×2048** (max 8192×4096; large images can fail on older GPUs).
-- JPEG quality 75–85, sRGB, no EXIF GPS. Target ≤ 1.5 MB per panorama.
-- Horizon level. Yaw 0 = image centre column = the direction you face when the node opens with `initial_yaw: 0`.
+- WebP (quality ~78), sRGB, no EXIF/GPS. Target ≤ 1.5 MB per panorama.
+- Horizon level. Yaw 0 = image centre column = north (map up), so the compass is right. Phone captures are rotated that way by `tools/prep_panorama.py` (§6).
 - No 360° image for a spot? Use `"panorama_type": "flat_photo"` with any aspect ratio. It is shown with pan/zoom, and hotspots use the same coordinates.
 
 ## 3. Naming
 
-`f<floor>_<place>.jpg`, lower case, ASCII, underscores: `f1_entrance.jpg`, `f2_gallery_b.jpg`. Node `id` uses the same stem.
+`f<floor>_p<NN>.webp`, lower case, ASCII: `f1_p01.webp`, `f2_p03.webp`. Node `id` uses the same stem.
 
 ## 4. Adding a node
 
@@ -52,8 +52,8 @@ Each asset needs one record in `assets_manifest.json`:
 
 ```json
 {
-  "id": "pano_f1_entrance",
-  "path": "assets/tour/panoramas/f1_entrance.jpg",
+  "id": "pano_f1_p01",
+  "path": "assets/tour/panoramas/f1_p01.webp",
   "source_url": "https://commons.wikimedia.org/wiki/File:…",
   "license": "CC-BY-SA-4.0",
   "author": "…",
@@ -67,6 +67,10 @@ Each asset needs one record in `assets_manifest.json`:
 - An artwork shows its image only when its `license_id` points to a record with an open license **and** `image_uri` is set. Otherwise the app shows a placeholder and the artwork belongs in `docs/LICENSE_TODO.md`.
 - Never write museum facts, artist names or dates you have not verified from an official source. Use `TODO`.
 
-## 6. Regenerating placeholders
+## 6. Preparing your own captures
 
-`dart run tools/gen_placeholders.dart` redraws the synthetic CC0 panoramas for bundled nodes. It overwrites files in `assets/tour/panoramas/`, so do not run it after real photos are added.
+1. Put the raw phone captures in `assets/tour/panoramas/real/`. That folder is git-ignored and not bundled (Flutter asset folders are not recursive).
+2. Convert each one, in walking order:
+   `python tools/prep_panorama.py assets/tour/panoramas/real/IMG_0001.JPG assets/tour/panoramas/f2_p01.webp`
+   It resizes to 4096×2048, drops all metadata (GPS included) and rolls the image so its centre faces north. It prints the camera heading: the direction you pointed the phone when the capture started.
+3. Indoor GPS is off by hundreds of metres, so do not use it for `minimap_position`. Floor 1 used the heading of each capture as the direction to the next point and laid the points out from that. Check the arrows on a device and fix `yaw` by eye (§4 formula) where they are off.

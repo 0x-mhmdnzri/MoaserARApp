@@ -51,3 +51,6 @@ app.*.map.json
 /build/symbols/
 *.jks
 key.properties
+
+# Raw panorama captures (large originals; the app bundles WebP copies)
+/assets/tour/panoramas/real/

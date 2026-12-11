@@ -29,8 +29,7 @@ void main() {
   test('bundled tour.json parses and links resolve', () {
     final tour = parseTour(File('assets/tour/tour.json').readAsStringSync());
     expect(tour.nodes.length, greaterThanOrEqualTo(3));
-    expect(tour.floors, [1, 2]);
-    expect(tour.nodes.any((n) => n.panoramaType == PanoramaType.flatPhoto), isTrue);
+    expect(tour.floors, contains(1));
     expect(tour.node(tour.startNodeId).id, tour.startNodeId);
   });
 

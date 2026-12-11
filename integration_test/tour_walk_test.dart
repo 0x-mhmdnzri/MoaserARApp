@@ -27,17 +27,17 @@ void main() {
     await t.enterText(find.byKey(const Key('otp')), '123456'); // auto-submits at 6 digits
     await t.pumpAndSettle(const Duration(seconds: 2));
 
-    // Map hub → enter the tour at the entrance.
+    // Map hub → enter the tour at the first photo point.
     await t.tap(find.text('ورود به تور ۳۶۰°'));
     await t.pumpAndSettle(const Duration(seconds: 2));
-    expect(find.text('[ورودی — TODO]'), findsWidgets);
+    expect(find.text('[نقطه‌ی ۱ — نام فضا TODO]'), findsWidgets);
 
-    await t.tap(find.bySemanticsLabel('رفتن به [گالری الف — TODO]'));
+    await t.tap(find.bySemanticsLabel('رفتن به [نقطه‌ی ۲ — نام فضا TODO]'));
     await t.pumpAndSettle(const Duration(seconds: 2));
-    expect(find.text('[گالری الف — TODO]'), findsWidgets);
+    expect(find.text('[نقطه‌ی ۲ — نام فضا TODO]'), findsWidgets);
 
-    await t.tap(find.bySemanticsLabel('رفتن به [پله به طبقه ۲ — TODO]'));
+    await t.tap(find.bySemanticsLabel('رفتن به [نقطه‌ی ۳ — نام فضا TODO]'));
     await t.pumpAndSettle(const Duration(seconds: 2));
-    expect(find.text('[گالری ب — TODO]'), findsWidgets);
+    expect(find.text('[نقطه‌ی ۳ — نام فضا TODO]'), findsWidgets);
   });
 }

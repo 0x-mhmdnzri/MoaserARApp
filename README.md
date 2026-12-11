@@ -1,6 +1,6 @@
 # TMOCA Virtual Tour (demo)
 
-A Flutter Android app for a Street View-style virtual tour of the Tehran Museum of Contemporary Art. This is a demo build: all content is placeholder.
+A Flutter Android app for a Street View-style virtual tour of the Tehran Museum of Contemporary Art. Demo build: floor 1 uses real 360° captures from inside the museum; names, artworks and other floors are still TODO placeholders.
 
 - **Login:** any valid Iranian mobile number (`09xxxxxxxxx`), then OTP **`123456`**. No SMS is sent.
 - **Content:** `assets/tour/tour.json` + `assets/tour/assets_manifest.json`. See `docs/CONTENT_GUIDE.md`.

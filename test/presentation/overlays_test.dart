@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -16,7 +16,63 @@ import 'package:moaser_tour/presentation/viewer/artwork_sheet.dart';
 import 'package:moaser_tour/presentation/viewer/node_view.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-final tour = parseTour(File('assets/tour/tour.json').readAsStringSync());
+// Fixed fixture: widget behaviour must not depend on the bundled content.
+Map<String, dynamic> _node(
+  String id,
+  double x,
+  List<Map<String, dynamic>> hotspots, [
+  List<Map<String, dynamic>> art = const [],
+]) => {
+  'id': id,
+  'title_fa': '[$id — TODO]',
+  'title_en': '[$id — TODO]',
+  'floor': 1,
+  'panorama_uri': 'asset:x.webp',
+  'panorama_type': 'equirectangular',
+  'initial_yaw': 0,
+  'initial_pitch': 0,
+  'minimap_position': {'x': x, 'y': 0.5},
+  'hotspots': hotspots,
+  'artworks': art,
+};
+
+final tour = parseTour(
+  jsonEncode({
+    'schema_version': 1,
+    'version': 't',
+    'start_node_id': 'a',
+    'nodes': [
+      _node(
+        'a',
+        0.3,
+        [
+          {'target_node_id': 'b', 'yaw': 0, 'pitch': -15, 'label': '[b — TODO]'},
+          {'target_node_id': 'c', 'yaw': 90, 'pitch': -15, 'label': '[c — TODO]'},
+        ],
+        [
+          {
+            'id': 'aw',
+            'title': '[اثر — TODO]',
+            'artist': '[هنرمند — TODO]',
+            'year': 'TODO',
+            'description_fa': '[توضیحات — TODO]',
+            'description_en': '[Description — TODO]',
+            'yaw': -60,
+            'pitch': 5,
+            'image_uri': '',
+            'license_id': '',
+          },
+        ],
+      ),
+      _node('b', 0.6, [
+        {'target_node_id': 'a', 'yaw': 180, 'pitch': -15, 'label': '[a — TODO]'},
+      ]),
+      _node('c', 0.8, [
+        {'target_node_id': 'a', 'yaw': -90, 'pitch': -15, 'label': '[a — TODO]'},
+      ]),
+    ],
+  }),
+);
 
 Future<void> pump(WidgetTester t, Widget child, {String lang = 'fa'}) async {
   SharedPreferences.setMockInitialValues({});
