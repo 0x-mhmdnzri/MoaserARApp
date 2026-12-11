@@ -1,6 +1,8 @@
-﻿name: release
+name: release
 on:
+  # Every push publishes APKs: v* tags as a normal release, branch pushes as a prerelease.
   push:
+    branches: ['**']
     tags: ['v*']
   workflow_dispatch:
 
@@ -28,10 +30,13 @@ jobs:
       # Debug symbols are needed to de-obfuscate crash traces; keep them as a build artifact, not a release asset.
       - uses: actions/upload-artifact@v4
         with:
-          name: symbols-${{ github.ref_name }}
+          name: symbols-${{ github.run_number }}
           path: build/symbols
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || format('build-{0}', github.run_number) }}
+          name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || format('build-{0} ({1})', github.run_number, github.ref_name) }}
+          # Pin the build tag to the pushed commit, not the default branch head.
+          target_commitish: ${{ github.sha }}
           prerelease: ${{ !startsWith(github.ref, 'refs/tags/') }}
           files: build/app/outputs/flutter-apk/app-*-release.apk
