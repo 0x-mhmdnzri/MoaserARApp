@@ -72,5 +72,5 @@ Each asset needs one record in `assets_manifest.json`:
 1. Put the raw phone captures in `assets/tour/panoramas/real/`. That folder is git-ignored and not bundled (Flutter asset folders are not recursive).
 2. Convert each one, in walking order:
    `python tools/prep_panorama.py assets/tour/panoramas/real/IMG_0001.JPG assets/tour/panoramas/f2_p01.webp`
-   It resizes to 4096×2048, drops all metadata (GPS included) and rolls the image so its centre faces north. It prints the camera heading: the direction you pointed the phone when the capture started.
+   It resizes to 4096×2048, drops all metadata (GPS included) and rolls the image so its centre faces north. It also hides the stitching debris straight down under a soft blurred floor cap, levels the tones (lifting dark captures) and sharpens lightly. Stitching breaks higher up (walls, people cut in half) cannot be fixed here: re-capture those spots, turning the phone around its lens rather than around your body. It prints the camera heading: the direction you pointed the phone when the capture started.
 3. Indoor GPS is off by hundreds of metres, so do not use it for `minimap_position`. Floor 1 used the heading of each capture as the direction to the next point and laid the points out from that. Check the arrows on a device and fix `yaw` by eye (§4 formula) where they are off.
