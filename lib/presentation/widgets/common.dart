@@ -1,4 +1,7 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../core/theme.dart';
 import '../../l10n/app_localizations.dart';
@@ -77,20 +80,36 @@ class _PressableState extends State<Pressable> {
 
 /// 56dp white-on-black main action; grey when disabled.
 class PrimaryButton extends StatelessWidget {
-  const PrimaryButton({super.key, required this.label, required this.onPressed, this.icon, this.height = 56});
+  const PrimaryButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.icon,
+    this.height = 56,
+    this.trailingArrow = false,
+    this.enabled,
+  });
   final String label;
   final VoidCallback? onPressed;
   final IconData? icon;
   final double height;
 
+  /// Arrow after the label, pointing the reading direction ("start tour").
+  final bool trailingArrow;
+
+  /// Looks disabled but still calls [onPressed] (to explain why, e.g. shake
+  /// the field). Defaults to `onPressed != null`.
+  final bool? enabled;
+
   @override
   Widget build(BuildContext context) {
-    final on = onPressed != null;
-    final fg = on ? AppColors.ground : AppColors.muted;
+    final on = enabled ?? onPressed != null;
+    final fg = on ? AppColors.ground : AppColors.text3;
     return Pressable(
       onTap: onPressed,
       radius: 12,
-      child: Container(
+      child: AnimatedContainer(
+        duration: Motion.of(context, 240),
         height: height,
         alignment: Alignment.center,
         decoration: BoxDecoration(
@@ -105,6 +124,7 @@ class PrimaryButton extends StatelessWidget {
               label,
               style: TextStyle(color: fg, fontSize: 17, fontWeight: FontWeight.w700),
             ),
+            if (trailingArrow) ...[const SizedBox(width: 10), Icon(Icons.arrow_forward, size: 20, color: fg)],
           ],
         ),
       ),
@@ -196,7 +216,8 @@ class SectionTitle extends StatelessWidget {
   );
 }
 
-/// Segmented pill: selected segment white with black text.
+/// Segmented control: a white pill slides under the selected segment
+/// (260 ms ease-out) and labels cross-fade between white and black.
 class Segmented<T> extends StatelessWidget {
   const Segmented({
     super.key,
@@ -210,7 +231,7 @@ class Segmented<T> extends StatelessWidget {
     this.background = AppColors.surface,
     this.padding = 4,
     this.radius = 12,
-    this.expand = true,
+    this.segmentWidth,
   });
 
   final List<T> values;
@@ -223,57 +244,73 @@ class Segmented<T> extends StatelessWidget {
   final Color background;
   final double padding;
   final double radius;
-  final bool expand;
+
+  /// Fixed segment width; null = share the full width.
+  final double? segmentWidth;
 
   @override
   Widget build(BuildContext context) {
-    final items = [
-      for (var i = 0; i < values.length; i++)
-        Pressable(
-          onTap: () => onChanged(values[i]),
-          selected: values[i] == selected,
-          radius: radius - 1,
-          child: Container(
-            height: height,
-            constraints: const BoxConstraints(minWidth: 48),
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: values[i] == selected ? AppColors.text : Colors.transparent,
-              borderRadius: BorderRadius.circular(radius - 1),
-            ),
-            child: Text(
-              labels[i],
-              style: TextStyle(
-                fontSize: fontSize,
-                fontWeight: FontWeight.w700,
-                color: values[i] == selected ? AppColors.ground : AppColors.text2,
-              ),
-            ),
+    final n = values.length;
+    final i = values.indexOf(selected);
+    final d = Motion.of(context, 260);
+    Widget row(double w) => Stack(
+      children: [
+        AnimatedPositionedDirectional(
+          duration: d,
+          curve: Motion.out,
+          start: w * i,
+          top: 0,
+          width: w,
+          height: height,
+          child: DecoratedBox(
+            decoration: BoxDecoration(color: AppColors.text, borderRadius: BorderRadius.circular(radius - 3)),
           ),
         ),
-    ];
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (var k = 0; k < n; k++)
+              SizedBox(
+                width: w,
+                child: Pressable(
+                  onTap: () => onChanged(values[k]),
+                  selected: k == i,
+                  radius: radius - 3,
+                  child: SizedBox(
+                    height: height,
+                    child: Center(
+                      child: AnimatedDefaultTextStyle(
+                        duration: Motion.of(context, 200),
+                        style: TextStyle(
+                          fontFamily: 'Vazirmatn',
+                          fontSize: fontSize,
+                          fontWeight: FontWeight.w700,
+                          color: k == i ? AppColors.ground : AppColors.text2,
+                        ),
+                        child: Text(labels[k], maxLines: 1, overflow: TextOverflow.ellipsis),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ],
+    );
     return Semantics(
       label: label,
       container: true,
       child: Container(
         padding: EdgeInsets.all(padding),
-        decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(radius + 2)),
-        child: Row(
-          mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
-          children: [
-            for (var i = 0; i < items.length; i++) ...[
-              if (i > 0) SizedBox(width: expand ? 6 : 0),
-              expand ? Expanded(child: items[i]) : items[i],
-            ],
-          ],
-        ),
+        decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(radius)),
+        child: segmentWidth != null ? row(segmentWidth!) : LayoutBuilder(builder: (context, c) => row(c.maxWidth / n)),
       ),
     );
   }
 }
 
-/// Settings row with the design's 48×28 switch (white track when on).
+/// Settings row with the design's 48×28 switch: the knob springs across
+/// (220 ms, small overshoot) and the track fades white when on.
 class SwitchRow extends StatelessWidget {
   const SwitchRow({
     super.key,
@@ -281,11 +318,13 @@ class SwitchRow extends StatelessWidget {
     required this.subtitle,
     required this.value,
     required this.onChanged,
+    this.divider = true,
   });
   final String title;
   final String subtitle;
   final bool value;
   final ValueChanged<bool> onChanged;
+  final bool divider;
 
   @override
   Widget build(BuildContext context) {
@@ -294,37 +333,46 @@ class SwitchRow extends StatelessWidget {
       child: Pressable(
         onTap: () => onChanged(!value),
         radius: 14,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 72),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
-                      const SizedBox(height: 2),
-                      Text(subtitle, style: const TextStyle(fontSize: 13, height: 1.6, color: AppColors.text3)),
-                    ],
-                  ),
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 64),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          decoration: divider
+              ? const BoxDecoration(
+                  border: Border(bottom: BorderSide(color: AppColors.surface2)),
+                )
+              : null,
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+                    const SizedBox(height: 1),
+                    Text(subtitle, style: const TextStyle(fontSize: 13, color: AppColors.text3)),
+                  ],
                 ),
-                const SizedBox(width: 12),
-                ExcludeSemantics(
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 150),
-                    width: 48,
-                    height: 28,
-                    padding: const EdgeInsets.all(3),
+              ),
+              const SizedBox(width: 12),
+              ExcludeSemantics(
+                child: AnimatedContainer(
+                  duration: Motion.of(context, 200),
+                  width: 48,
+                  height: 28,
+                  decoration: BoxDecoration(
+                    color: value ? AppColors.text : AppColors.lineStrong,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: AnimatedAlign(
+                    duration: Motion.of(context, 220),
+                    curve: Motion.pop,
                     alignment: value ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
-                    decoration: BoxDecoration(
-                      color: value ? AppColors.text : AppColors.lineStrong,
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: Container(
+                    child: AnimatedContainer(
+                      duration: Motion.of(context, 200),
                       width: 22,
                       height: 22,
+                      margin: const EdgeInsets.all(3),
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         color: value ? AppColors.ground : AppColors.text,
@@ -332,8 +380,8 @@ class SwitchRow extends StatelessWidget {
                     ),
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
@@ -472,4 +520,295 @@ class _InfoPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_InfoPainter old) => old.color != color;
+}
+
+/// Plays once when first built, and again whenever [replay] changes:
+/// fade in while rising [dy] px and growing from [scale] (design "fadeUp",
+/// "popIn", "cardA/B" keyframes). Shows [child] as is under reduced motion.
+class Entrance extends StatefulWidget {
+  const Entrance({
+    super.key,
+    required this.child,
+    this.delay = 0,
+    this.duration = 420,
+    this.dy = 12,
+    this.dx = 0,
+    this.scale = 1,
+    this.curve = Motion.out,
+    this.replay,
+  });
+
+  final Widget child;
+  final int delay;
+  final int duration;
+  final double dy;
+  final double dx;
+  final double scale;
+  final Curve curve;
+  final Object? replay;
+
+  @override
+  State<Entrance> createState() => _EntranceState();
+}
+
+class _EntranceState extends State<Entrance> with SingleTickerProviderStateMixin {
+  // The delay is part of the controller, so no timer outlives the widget.
+  late final _c = AnimationController(
+    vsync: this,
+    duration: Duration(milliseconds: widget.delay + widget.duration),
+  );
+  bool _started = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_started) {
+      _started = true;
+      _play();
+    }
+  }
+
+  @override
+  void didUpdateWidget(Entrance old) {
+    super.didUpdateWidget(old);
+    if (old.replay != widget.replay) _play();
+  }
+
+  void _play() {
+    if (Motion.reduced(context)) {
+      _c.value = 1;
+      return;
+    }
+    _c.forward(from: 0);
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _c,
+      child: widget.child,
+      builder: (context, child) {
+        final total = widget.delay + widget.duration;
+        final p = ((_c.value * total - widget.delay) / widget.duration).clamp(0.0, 1.0);
+        final t = widget.curve.transform(p);
+        final dir = Directionality.of(context) == TextDirection.rtl ? -1 : 1;
+        return Opacity(
+          opacity: p,
+          alwaysIncludeSemantics: true, // screen readers get content before it fades in
+          child: Transform.translate(
+            offset: Offset(widget.dx * dir * (1 - t), widget.dy * (1 - t)),
+            child: widget.scale == 1
+                ? child
+                : Transform.scale(scale: widget.scale + (1 - widget.scale) * t, child: child),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// Shakes sideways (±[amount] px, 400 ms) each time [count] grows: the
+/// design's error feedback on the phone field and code boxes.
+class Shake extends StatefulWidget {
+  const Shake({super.key, required this.count, required this.child, this.amount = 8});
+  final int count;
+  final double amount;
+  final Widget child;
+
+  @override
+  State<Shake> createState() => _ShakeState();
+}
+
+class _ShakeState extends State<Shake> with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 400));
+
+  @override
+  void didUpdateWidget(Shake old) {
+    super.didUpdateWidget(old);
+    if (widget.count > old.count && !Motion.reduced(context)) _c.forward(from: 0);
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: _c,
+    child: widget.child,
+    builder: (context, child) {
+      // Two full swings that fade out: 0 → −a → a → −a → a → 0.
+      final v = _c.isAnimating ? math.sin(_c.value * math.pi * 4) * widget.amount * (1 - _c.value * 0.3) : 0.0;
+      return Transform.translate(offset: Offset(v, 0), child: child);
+    },
+  );
+}
+
+/// Small rotating arc (design "spin"): busy state inside buttons and rows.
+class Spinner extends StatefulWidget {
+  const Spinner({super.key, this.size = 16, this.color = AppColors.text3, this.stroke = 2.5, this.label});
+  final double size;
+  final Color color;
+  final double stroke;
+  final String? label;
+
+  @override
+  State<Spinner> createState() => _SpinnerState();
+}
+
+class _SpinnerState extends State<Spinner> with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 800));
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // A busy indicator must still read as busy with reduced motion: it then
+    // rotates slowly instead of stopping.
+    _c.duration = Duration(milliseconds: Motion.reduced(context) ? 2400 : 800);
+    _c.repeat();
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: widget.label,
+    child: RotationTransition(
+      turns: _c,
+      child: CustomPaint(size: Size.square(widget.size), painter: _ArcPainter(widget.color, widget.stroke)),
+    ),
+  );
+}
+
+class _ArcPainter extends CustomPainter {
+  const _ArcPainter(this.color, this.stroke);
+  final Color color;
+  final double stroke;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final r = (Offset.zero & size).deflate(size.width * 0.125);
+    canvas.drawArc(
+      r,
+      -math.pi / 2,
+      math.pi * 1.5,
+      false,
+      Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = stroke * size.width / 24
+        ..strokeCap = StrokeCap.round,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_ArcPainter old) => old.color != color || old.stroke != stroke;
+}
+
+OverlayEntry? _toast;
+
+/// True while a toast is on screen (the viewer hides its credit line then).
+final toastShowing = ValueNotifier<bool>(false);
+
+/// The design's white toast pill: rises in near the bottom, stays 1.9 s,
+/// replaces any toast already showing, and is read out by screen readers.
+void showToast(BuildContext context, String text, {double bottom = 28}) {
+  _toast?.remove();
+  final overlay = Overlay.of(context);
+  late final OverlayEntry entry;
+  entry = OverlayEntry(
+    builder: (context) => PositionedDirectional(
+      start: 24,
+      end: 24,
+      bottom: bottom + MediaQuery.paddingOf(context).bottom,
+      child: IgnorePointer(
+        child: Center(
+          child: Entrance(
+            duration: 260,
+            dy: 10,
+            child: Semantics(
+              liveRegion: true,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                decoration: BoxDecoration(color: AppColors.text, borderRadius: BorderRadius.circular(12)),
+                child: Text(
+                  text,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontFamily: 'Vazirmatn',
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                    color: AppColors.ground,
+                    decoration: TextDecoration.none,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+  _toast = entry;
+  overlay.insert(entry);
+  toastShowing.value = true;
+  Future<void>.delayed(const Duration(milliseconds: 1900), () {
+    if (_toast == entry) {
+      _toast = null;
+      toastShowing.value = false;
+    }
+    if (entry.mounted) entry.remove();
+  });
+}
+
+/// Short tick on a deliberate move (walking to a node, saving), when the
+/// "haptic" setting is on.
+void tapHaptic(bool enabled) {
+  if (enabled) HapticFeedback.selectionClick();
+}
+
+/// Dashed rounded outline (design `border: 1px dashed`), painted over [child].
+class DashedBorder extends StatelessWidget {
+  const DashedBorder({super.key, required this.child, this.radius = 12, this.color = AppColors.lineStrong});
+  final Widget child;
+  final double radius;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(foregroundPainter: _DashPainter(radius, color), child: child);
+}
+
+class _DashPainter extends CustomPainter {
+  const _DashPainter(this.radius, this.color);
+  final double radius;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = Path()..addRRect(RRect.fromRectAndRadius((Offset.zero & size).deflate(0.5), Radius.circular(radius)));
+    final p = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1;
+    for (final m in path.computeMetrics()) {
+      for (double d = 0; d < m.length; d += 7) {
+        canvas.drawPath(m.extractPath(d, d + 4), p);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DashPainter old) => old.radius != radius || old.color != color;
 }

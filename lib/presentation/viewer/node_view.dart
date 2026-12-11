@@ -35,7 +35,7 @@ class NodeView extends StatefulWidget {
   State<NodeView> createState() => NodeViewState();
 }
 
-class NodeViewState extends State<NodeView> {
+class NodeViewState extends State<NodeView> with SingleTickerProviderStateMixin {
   final _pano = pv.PanoramaController();
   final _flat = TransformationController();
   late ImageProvider _image;
@@ -58,21 +58,48 @@ class NodeViewState extends State<NodeView> {
     if (oldWidget.node.panoramaUri != widget.node.panoramaUri || oldWidget.blocked != widget.blocked) _load();
   }
 
+  // Drives animated view changes (face north, zoom steps).
+  late final _move = AnimationController(vsync: this);
+  VoidCallback? _tick;
+
   @override
   void dispose() {
+    _move.dispose();
     _pano.dispose();
     _flat.dispose();
     super.dispose();
   }
 
+  /// Runs [step] with t 0..1 over [ms] (ease-out), or once at t = 1 under
+  /// reduced motion.
+  void _animate(int ms, void Function(double t) step) {
+    if (_tick != null) _move.removeListener(_tick!);
+    _move.stop();
+    if (Motion.reduced(context)) return step(1);
+    _tick = () => step(Motion.out.transform(_move.value));
+    _move
+      ..duration = Duration(milliseconds: ms)
+      ..addListener(_tick!)
+      ..forward(from: 0);
+  }
+
+  bool get _isPano => widget.node.panoramaType == PanoramaType.equirectangular;
+
+  static const minZoom = 1.0, maxZoom = 2.5;
+
+  /// Current zoom factor (1 = no zoom).
+  double get zoom => _isPano ? _pano.getZoom() : _flat.value.getMaxScaleOnAxis();
+
   static const _chip = Size(240, 48);
   double _flatWidth = 0;
   double _viewWidth = 0;
 
-  /// Compass tap: look toward yaw 0 (map up).
+  /// Compass tap: turn to yaw 0 (map up) along the shorter way (480 ms).
   void faceNorth() {
-    if (widget.node.panoramaType == PanoramaType.equirectangular) {
-      _pano.setView(0, 0);
+    if (_isPano) {
+      final lon0 = _pano.getLongitude(), lat0 = _pano.getLatitude();
+      final d = ((0 - lon0 + 540) % 360) - 180;
+      _animate(480, (t) => _pano.setView(lat0 * (1 - t), lon0 + d * t));
     } else if (_flatWidth > 0) {
       final s = _flat.value.getMaxScaleOnAxis();
       final x = (_flatWidth * s / 2 - _viewWidth / 2).clamp(0.0, math.max(0.0, _flatWidth * s - _viewWidth));
@@ -82,19 +109,25 @@ class NodeViewState extends State<NodeView> {
     }
   }
 
-  void zoomBy(double factor) {
-    if (widget.node.panoramaType == PanoramaType.equirectangular) {
-      _pano.setZoom((_pano.getZoom() * factor).clamp(1.0, 5.0));
+  /// One zoom step (±0.5, within [minZoom]..[maxZoom]), eased over 260 ms.
+  /// Returns the new zoom factor.
+  double zoomStep(int dir) {
+    final from = zoom;
+    final to = ((from * 2).round() / 2 + 0.5 * dir).clamp(minZoom, maxZoom);
+    if (_isPano) {
+      _animate(260, (t) => _pano.setZoom(from + (to - from) * t));
     } else {
       final m = _flat.value.clone();
-      final s = m.getMaxScaleOnAxis();
-      final target = (s * factor).clamp(1.0, 4.0) / s;
       final c = (context.size ?? Size.zero).center(Offset.zero);
-      _flat.value = Matrix4.translationValues(c.dx, c.dy, 0)
-        ..scaleByDouble(target, target, 1, 1)
-        ..translateByDouble(-c.dx, -c.dy, 0, 1)
-        ..multiply(m);
+      _animate(260, (t) {
+        final k = (from + (to - from) * t) / from;
+        _flat.value = Matrix4.translationValues(c.dx, c.dy, 0)
+          ..scaleByDouble(k, k, 1, 1)
+          ..translateByDouble(-c.dx, -c.dy, 0, 1)
+          ..multiply(m);
+      });
     }
+    return to;
   }
 
   @override
@@ -110,9 +143,11 @@ class NodeViewState extends State<NodeView> {
           return ErrorView(message: l.errorImage, onRetry: () => setState(_load));
         }
         if (!snap.hasData) {
-          return const ColoredBox(
-            color: AppColors.viewerBg,
-            child: Center(child: CircularProgressIndicator()),
+          return ColoredBox(
+            color: AppColors.ground,
+            child: Center(
+              child: Spinner(size: 28, color: AppColors.text2, label: l.loadingPlace),
+            ),
           );
         }
         return widget.node.panoramaType == PanoramaType.equirectangular ? _sphere(l) : _flatPhoto(l, snap.data!);
@@ -126,6 +161,7 @@ class NodeViewState extends State<NodeView> {
       panoramaController: _pano,
       longitude: n.initialYaw,
       latitude: n.initialPitch,
+      maxZoom: maxZoom,
       sensorControl: widget.gyro ? pv.SensorControl.orientation : pv.SensorControl.none,
       onViewChanged: (lon, lat, tilt) => widget.onYaw(lon),
       hotspots: [
@@ -163,8 +199,8 @@ class NodeViewState extends State<NodeView> {
         return InteractiveViewer(
           transformationController: _flat,
           constrained: false,
-          minScale: 1,
-          maxScale: 4,
+          minScale: minZoom,
+          maxScale: maxZoom,
           onInteractionUpdate: (_) {
             final left = -_flat.value.getTranslation().x / _flat.value.getMaxScaleOnAxis();
             final scale = _flat.value.getMaxScaleOnAxis();
@@ -220,7 +256,8 @@ Future<Size> _resolve(ImageProvider provider) {
   return done.future;
 }
 
-/// Artwork marker on the photo: white info dot + title pill (design).
+/// Artwork marker on the photo: white info dot + title pill (design). It
+/// rises in with the node and its dot sends out two soft pulses.
 class ArtworkChip extends StatelessWidget {
   const ArtworkChip({super.key, required this.artwork, required this.onTap});
   final Artwork artwork;
@@ -228,37 +265,91 @@ class ArtworkChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Pressable(
-      onTap: onTap,
-      label: AppLocalizations.of(context).artworkInfo(artwork.title),
-      radius: 28,
-      child: Container(
-        padding: const EdgeInsetsDirectional.fromSTEB(4, 4, 14, 4),
-        decoration: BoxDecoration(color: AppColors.scrim, borderRadius: BorderRadius.circular(28)),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 40,
-              height: 40,
-              decoration: const BoxDecoration(shape: BoxShape.circle, color: AppColors.text),
-              child: const InfoGlyph(size: 20),
-            ),
-            const SizedBox(width: 8),
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 170),
-              child: Text(
-                artwork.title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+    return Entrance(
+      delay: 160,
+      duration: 360,
+      dy: 10,
+      child: Pressable(
+        onTap: onTap,
+        label: AppLocalizations.of(context).artworkInfo(artwork.title),
+        radius: 28,
+        child: Container(
+          padding: const EdgeInsetsDirectional.fromSTEB(4, 4, 14, 4),
+          decoration: BoxDecoration(color: AppColors.scrim, borderRadius: BorderRadius.circular(28)),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const _PulseDot(),
+              const SizedBox(width: 8),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 170),
+                child: Text(
+                  artwork.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
+}
+
+class _PulseDot extends StatefulWidget {
+  const _PulseDot();
+
+  @override
+  State<_PulseDot> createState() => _PulseDotState();
+}
+
+class _PulseDotState extends State<_PulseDot> with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1200));
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (Motion.reduced(context) || _c.isAnimating) return;
+    Future<void>.delayed(const Duration(milliseconds: 600), () async {
+      for (var i = 0; i < 2 && mounted; i++) {
+        await _c.forward(from: 0);
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: _c,
+    builder: (context, child) {
+      final v = Curves.easeOut.transform(_c.value);
+      return Container(
+        width: 40,
+        height: 40,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: AppColors.text,
+          boxShadow: _c.isAnimating
+              ? [
+                  BoxShadow(
+                    color: AppColors.text.withValues(alpha: 0.6 * (1 - v)),
+                    spreadRadius: 18 * v,
+                  ),
+                ]
+              : null,
+        ),
+        child: child,
+      );
+    },
+    child: const InfoGlyph(size: 20),
+  );
 }
 
 /// Street View-style ground navigation: a ring on the floor with one arrow
@@ -299,7 +390,7 @@ class GroundNav extends StatelessWidget {
                 Positioned.fill(
                   child: IgnorePointer(
                     child: CustomPaint(
-                      painter: _RingPainter(center: c, k: k, ends: [for (final a in rel) at(a)]),
+                      painter: _RingPainter(center: c, k: k),
                     ),
                   ),
                 ),
@@ -309,13 +400,18 @@ class GroundNav extends StatelessWidget {
                     top: at(rel[i]).dy - 32,
                     width: 64,
                     height: 64,
-                    child: Pressable(
-                      onTap: () => onTap(hotspots[i]),
-                      label: l.goTo(hotspots[i].label),
-                      radius: 32,
-                      child: Transform.rotate(
-                        angle: rel[i],
-                        child: const CustomPaint(painter: _ChevronPainter()),
+                    child: Entrance(
+                      delay: 120 + i * 70,
+                      duration: 360,
+                      dy: 10,
+                      child: Pressable(
+                        onTap: () => onTap(hotspots[i]),
+                        label: l.goTo(hotspots[i].label),
+                        radius: 32,
+                        child: Transform.rotate(
+                          angle: rel[i],
+                          child: const CustomPaint(painter: GroundArrowPainter()),
+                        ),
                       ),
                     ),
                   ),
@@ -326,12 +422,17 @@ class GroundNav extends StatelessWidget {
                     top: at(rel[front]).dy - 66,
                     child: ExcludeSemantics(
                       child: Center(
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
-                          decoration: BoxDecoration(color: AppColors.scrim, borderRadius: BorderRadius.circular(10)),
-                          child: Text(
-                            hotspots[front].label,
-                            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                        child: Entrance(
+                          delay: 120,
+                          duration: 360,
+                          dy: 10,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+                            decoration: BoxDecoration(color: AppColors.scrim, borderRadius: BorderRadius.circular(10)),
+                            child: Text(
+                              hotspots[front].label,
+                              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                            ),
                           ),
                         ),
                       ),
@@ -347,30 +448,14 @@ class GroundNav extends StatelessWidget {
 }
 
 class _RingPainter extends CustomPainter {
-  const _RingPainter({required this.center, required this.k, required this.ends});
+  const _RingPainter({required this.center, required this.k});
   final Offset center;
   final double k;
-  final List<Offset> ends;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final road = Paint()
-      ..color = Colors.white.withValues(alpha: 0.35)
-      ..strokeWidth = 10 * k
-      ..strokeCap = StrokeCap.round;
-    for (final e in ends) {
-      canvas.drawLine(center, e, road);
-    }
-    final ring = Rect.fromCenter(center: center, width: 300 * k, height: 88 * k);
     canvas.drawOval(
-      ring.shift(const Offset(0, 2)),
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1
-        ..color = Colors.black.withValues(alpha: 0.25),
-    );
-    canvas.drawOval(
-      ring,
+      Rect.fromCenter(center: center, width: 300 * k, height: 88 * k),
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 3
@@ -379,12 +464,12 @@ class _RingPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_RingPainter old) => true;
+  bool shouldRepaint(_RingPainter old) => old.center != center || old.k != k;
 }
 
 /// Forward chevron from the design (64×44 glyph), centred in its box.
-class _ChevronPainter extends CustomPainter {
-  const _ChevronPainter();
+class GroundArrowPainter extends CustomPainter {
+  const GroundArrowPainter();
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -409,5 +494,5 @@ class _ChevronPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_ChevronPainter old) => false;
+  bool shouldRepaint(GroundArrowPainter old) => false;
 }

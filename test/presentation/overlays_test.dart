@@ -121,6 +121,7 @@ void main() {
         child: GroundNav(hotspots: node.hotspots, yaw: yaw, onTap: (h) => tapped = h),
       ),
     );
+    await t.pumpAndSettle(); // arrows stagger in
     final ahead = node.hotspots[0], right = node.hotspots[1];
     expect(find.text(ahead.label), findsOneWidget);
     final a = t.getCenter(find.bySemanticsLabel('رفتن به ${ahead.label}'));
@@ -144,6 +145,7 @@ void main() {
         child: ArtworkChip(artwork: a, onTap: () => tapped = true),
       ),
     );
+    await t.pumpAndSettle(); // chip fades in, dot pulses twice
     expect(find.bySemanticsLabel('اطلاعات اثر: ${a.title}'), findsOneWidget);
     await t.tap(find.byType(ArtworkChip));
     expect(tapped, isTrue);
@@ -180,12 +182,19 @@ void main() {
     expect(find.text(a.descriptionEn), findsOneWidget);
   });
 
-  testWidgets('login: invalid phone shows error', (t) async {
+  testWidgets('login: live validation explains what is wrong', (t) async {
     await pump(t, const LoginPage());
     await t.enterText(find.byKey(const Key('phone')), '123');
     await t.tap(find.text('دریافت کد تأیید'));
     await t.pump();
-    expect(find.text('شماره‌ی موبایل باید با ۹ یا ۰۹ شروع شود و ۱۰ یا ۱۱ رقم باشد.'), findsOneWidget);
+    expect(find.text('شماره‌ی موبایل باید با ۹ شروع شود.'), findsOneWidget);
+    await t.enterText(find.byKey(const Key('phone')), '0912');
+    await t.pump();
+    expect(find.text('شماره باید ۱۰ رقم باشد؛ ۷ رقم دیگر.'), findsOneWidget);
+    await t.enterText(find.byKey(const Key('phone')), '09123456789');
+    await t.pump();
+    expect(find.text('شماره درست است.'), findsOneWidget);
+    await t.pumpAndSettle();
   });
 
   testWidgets('otp: masked phone, wrong code rejected, 123456 signs in', (t) async {
@@ -194,12 +203,17 @@ void main() {
 
     await t.enterText(find.byKey(const Key('otp')), '111111');
     await t.pump();
-    expect(find.text('کد واردشده درست نیست.'), findsOneWidget);
+    expect(find.text('در حال بررسی کد…'), findsOneWidget);
+    await t.pump(const Duration(milliseconds: 900));
+    expect(find.text('کد اشتباه است. ۲ تلاش دیگر دارید.'), findsOneWidget);
 
     final container = ProviderScope.containerOf(t.element(find.byType(OtpPage)));
     expect(container.read(authProvider), isNull);
     await t.enterText(find.byKey(const Key('otp')), '۱۲۳۴۵۶');
     await t.pump();
+    await t.pump(const Duration(milliseconds: 900));
     expect(container.read(authProvider), '09123456789');
+    await t.pump(const Duration(milliseconds: 600));
+    expect(find.text('خوش آمدید!'), findsOneWidget);
   });
 }

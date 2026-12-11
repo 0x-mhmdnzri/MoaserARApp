@@ -23,7 +23,7 @@ class MapPage extends ConsumerWidget {
       body: ref
           .watch(tourProvider)
           .when(
-            loading: () => const Center(child: CircularProgressIndicator()),
+            loading: () => const Center(child: Spinner(size: 28, color: AppColors.text2)),
             error: (_, _) => ErrorView(message: l.errorTour, onRetry: () => ref.invalidate(tourProvider)),
             data: (tour) => _Map(tour: tour),
           ),
@@ -39,8 +39,11 @@ class _Map extends ConsumerStatefulWidget {
   ConsumerState<_Map> createState() => _MapState();
 }
 
-class _MapState extends ConsumerState<_Map> {
+class _MapState extends ConsumerState<_Map> with SingleTickerProviderStateMixin {
   late String _sel;
+  int _picks = 0; // replays the card text animation
+  int _floorPicks = 0; // replays the route + points animation
+  late final _route = AnimationController(vsync: this, duration: const Duration(milliseconds: 1100));
 
   @override
   void initState() {
@@ -48,10 +51,35 @@ class _MapState extends ConsumerState<_Map> {
     _sel = ref.read(currentNodeProvider) ?? widget.tour.startNodeId;
   }
 
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_route.value == 0 && !_route.isAnimating) _drawRoute();
+  }
+
+  @override
+  void dispose() {
+    _route.dispose();
+    super.dispose();
+  }
+
+  void _drawRoute() {
+    if (Motion.reduced(context)) {
+      _route.value = 1;
+      return;
+    }
+    _route.value = 0;
+    Future<void>.delayed(const Duration(milliseconds: 200), () => mounted ? _route.forward(from: 0) : null);
+  }
+
   void _pickFloor(int f) {
     final cur = ref.read(currentNodeProvider);
     final onFloor = widget.tour.onFloor(f);
-    setState(() => _sel = onFloor.any((n) => n.id == cur) ? cur! : onFloor.first.id);
+    setState(() {
+      _sel = onFloor.any((n) => n.id == cur) ? cur! : onFloor.first.id;
+      _floorPicks++;
+    });
+    _drawRoute();
   }
 
   void _enter() {
@@ -69,7 +97,9 @@ class _MapState extends ConsumerState<_Map> {
     final tour = widget.tour;
     final sel = tour.node(_sel);
     final floor = sel.floor;
-    final floorName = l.floorN(fmtNum(context, floor));
+    final last = ref.watch(currentNodeProvider);
+    final points = tour.onFloor(floor).toList();
+    final floors = tour.floors.reversed.toList();
     final top = MediaQuery.paddingOf(context).top;
 
     return Stack(
@@ -84,29 +114,52 @@ class _MapState extends ConsumerState<_Map> {
           right: 0,
           bottom: 190,
           child: Semantics(
-            label: l.mapA11y(floorName),
+            label: l.mapA11y(l.floorN(fmtNum(context, floor)), fmtNum(context, points.length)),
             container: true,
             child: LayoutBuilder(
               builder: (context, box) {
                 final size = Size(box.maxWidth, box.maxHeight);
                 final room = FloorPlanPainter.roomOf(size, large: true);
                 return Stack(
+                  clipBehavior: Clip.none,
                   children: [
                     Positioned.fill(
-                      child: CustomPaint(
-                        painter: FloorPlanPainter(tour: tour, floor: floor, current: _sel, large: true),
+                      child: AnimatedBuilder(
+                        animation: _route,
+                        builder: (context, _) => CustomPaint(
+                          painter: FloorPlanPainter(
+                            tour: tour,
+                            floor: floor,
+                            current: _sel,
+                            large: true,
+                            routeT: Motion.out.transform(_route.value),
+                          ),
+                        ),
                       ),
                     ),
-                    for (final n in tour.onFloor(floor))
+                    for (var i = 0; i < points.length; i++)
                       Positioned(
-                        left: planPoint(n, room).dx - 22,
-                        top: planPoint(n, room).dy - 22,
+                        left: planPoint(points[i], room).dx - 22,
+                        top: planPoint(points[i], room).dy - 22,
                         width: 44,
                         height: 44,
-                        child: _Point(
-                          selected: n.id == _sel,
-                          label: n.title(lang),
-                          onTap: () => setState(() => _sel = n.id),
+                        child: Entrance(
+                          key: ValueKey('${points[i].id}$_floorPicks'),
+                          delay: 500 + i * 70,
+                          duration: 320,
+                          dy: 0,
+                          scale: 0.3,
+                          curve: Motion.pop,
+                          child: _Point(
+                            selected: points[i].id == _sel,
+                            here: points[i].id == last,
+                            hereLabel: l.lastPlace,
+                            label: points[i].title(lang),
+                            onTap: () => setState(() {
+                              _sel = points[i].id;
+                              _picks++;
+                            }),
+                          ),
                         ),
                       ),
                   ],
@@ -138,7 +191,14 @@ class _MapState extends ConsumerState<_Map> {
                       children: [
                         const Icon(Icons.search, size: 20, color: AppColors.text3),
                         const SizedBox(width: 10),
-                        Text(l.mapSearch, style: const TextStyle(fontSize: 15, color: AppColors.text3)),
+                        Flexible(
+                          child: Text(
+                            l.mapSearch,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontSize: 15, color: AppColors.text3),
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -160,7 +220,7 @@ class _MapState extends ConsumerState<_Map> {
           start: 16,
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            decoration: BoxDecoration(color: AppColors.scrimStrong, borderRadius: BorderRadius.circular(12)),
+            decoration: BoxDecoration(color: AppColors.rail, borderRadius: BorderRadius.circular(12)),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -175,7 +235,7 @@ class _MapState extends ConsumerState<_Map> {
             ),
           ),
         ),
-        // Floor rail, top floor first.
+        // Floor rail, top floor first; a white block slides to the selection.
         PositionedDirectional(
           top: top + 92,
           end: 12,
@@ -185,80 +245,222 @@ class _MapState extends ConsumerState<_Map> {
             child: Container(
               width: 48,
               clipBehavior: Clip.antiAlias,
-              decoration: BoxDecoration(color: AppColors.scrimStrong, borderRadius: BorderRadius.circular(12)),
-              child: Column(
+              decoration: BoxDecoration(color: AppColors.rail, borderRadius: BorderRadius.circular(14)),
+              child: Stack(
                 children: [
-                  for (final f in tour.floors.reversed)
-                    Pressable(
-                      onTap: () => _pickFloor(f),
-                      label: l.floorN(fmtNum(context, f)),
-                      selected: f == floor,
-                      radius: 0,
-                      child: Container(
-                        height: 48,
-                        alignment: Alignment.center,
-                        color: f == floor ? AppColors.text : Colors.transparent,
-                        child: Text(
-                          fmtNum(context, f),
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                            color: f == floor ? AppColors.ground : AppColors.text2,
+                  AnimatedPositioned(
+                    duration: Motion.of(context, 280),
+                    curve: Motion.out,
+                    top: 48.0 * floors.indexOf(floor),
+                    left: 0,
+                    right: 0,
+                    height: 48,
+                    child: const ColoredBox(color: AppColors.text),
+                  ),
+                  Column(
+                    children: [
+                      for (final f in floors)
+                        Pressable(
+                          onTap: () => _pickFloor(f),
+                          label: l.floorN(fmtNum(context, f)),
+                          selected: f == floor,
+                          radius: 0,
+                          child: SizedBox(
+                            height: 48,
+                            width: 48,
+                            child: Center(
+                              child: AnimatedDefaultTextStyle(
+                                duration: Motion.of(context, 200),
+                                style: TextStyle(
+                                  fontFamily: 'Vazirmatn',
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w700,
+                                  color: f == floor ? AppColors.ground : AppColors.text2,
+                                ),
+                                child: Text(fmtNum(context, f)),
+                              ),
+                            ),
                           ),
                         ),
-                      ),
-                    ),
+                    ],
+                  ),
                 ],
               ),
             ),
           ),
         ),
-        // Selected point card.
+        // Selected point card: rises once, then its text swaps per pick.
         Positioned(
           left: 12,
           right: 12,
           bottom: 28 + MediaQuery.paddingOf(context).bottom,
-          child: _PointCard(node: sel, onEnter: _enter),
+          child: _Rise(
+            child: _PointCard(node: sel, replay: '$_picks/$_floorPicks', resume: sel.id == last, onEnter: _enter),
+          ),
         ),
       ],
     );
   }
 }
 
-class _Point extends StatelessWidget {
-  const _Point({required this.selected, required this.label, required this.onTap});
+/// Slides its child up from below the screen edge once (460 ms, +300 ms).
+class _Rise extends StatefulWidget {
+  const _Rise({required this.child});
+  final Widget child;
+
+  @override
+  State<_Rise> createState() => _RiseState();
+}
+
+class _RiseState extends State<_Rise> with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 460));
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_c.value > 0 || _c.isAnimating) return;
+    if (Motion.reduced(context)) {
+      _c.value = 1;
+    } else {
+      Future<void>.delayed(const Duration(milliseconds: 300), () => mounted ? _c.forward() : null);
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => SlideTransition(
+    position: Tween(
+      begin: const Offset(0, 1.1),
+      end: Offset.zero,
+    ).animate(CurvedAnimation(parent: _c, curve: Motion.sheet)),
+    child: widget.child,
+  );
+}
+
+class _Point extends StatefulWidget {
+  const _Point({
+    required this.selected,
+    required this.here,
+    required this.hereLabel,
+    required this.label,
+    required this.onTap,
+  });
   final bool selected;
+  final bool here;
+  final String hereLabel;
   final String label;
   final VoidCallback onTap;
 
   @override
+  State<_Point> createState() => _PointState();
+}
+
+class _PointState extends State<_Point> with SingleTickerProviderStateMixin {
+  late final _ring = AnimationController(vsync: this, duration: const Duration(milliseconds: 1100));
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (widget.selected) _pulse();
+  }
+
+  @override
+  void didUpdateWidget(_Point old) {
+    super.didUpdateWidget(old);
+    if (widget.selected && !old.selected) _pulse();
+  }
+
+  Future<void> _pulse() async {
+    if (Motion.reduced(context) || _ring.isAnimating) return;
+    for (var i = 0; i < 2 && mounted && widget.selected; i++) {
+      await _ring.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _ring.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final d = selected ? 22.0 : 16.0;
-    final c = selected ? AppColors.here : AppColors.text;
+    final sel = widget.selected;
     return Pressable(
-      onTap: onTap,
-      label: label,
-      selected: selected,
+      onTap: widget.onTap,
+      label: widget.here ? '${widget.label}، ${widget.hereLabel}' : widget.label,
+      selected: sel,
       radius: 22,
-      child: Center(
-        child: Container(
-          width: d + 10,
-          height: d + 10,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: c,
-            border: Border.all(color: AppColors.ground, width: 3),
-            boxShadow: [BoxShadow(color: selected ? AppColors.here : AppColors.route, spreadRadius: 2)],
+      child: Stack(
+        alignment: Alignment.center,
+        clipBehavior: Clip.none,
+        children: [
+          AnimatedBuilder(
+            animation: _ring,
+            builder: (context, _) => _ring.isAnimating
+                ? Opacity(
+                    opacity: 0.7 * (1 - _ring.value),
+                    child: Transform.scale(
+                      scale: 1 + 1.6 * Curves.easeOut.transform(_ring.value),
+                      child: Container(
+                        width: 20,
+                        height: 20,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(color: AppColors.here, width: 2),
+                        ),
+                      ),
+                    ),
+                  )
+                : const SizedBox.shrink(),
           ),
-        ),
+          AnimatedScale(
+            duration: Motion.of(context, 220),
+            curve: Motion.pop,
+            scale: sel ? 1.4 : 1,
+            child: AnimatedContainer(
+              duration: Motion.of(context, 200),
+              width: 22,
+              height: 22,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: sel ? AppColors.here : AppColors.text,
+                border: Border.all(color: AppColors.ground, width: 3),
+                boxShadow: [BoxShadow(color: sel ? AppColors.here : AppColors.route, spreadRadius: 2)],
+              ),
+            ),
+          ),
+          if (widget.here)
+            Positioned(
+              top: -18,
+              child: ExcludeSemantics(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
+                  decoration: BoxDecoration(color: AppColors.here, borderRadius: BorderRadius.circular(8)),
+                  child: Text(
+                    widget.hereLabel,
+                    maxLines: 1,
+                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.ground),
+                  ),
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }
 }
 
 class _PointCard extends StatelessWidget {
-  const _PointCard({required this.node, required this.onEnter});
+  const _PointCard({required this.node, required this.replay, required this.resume, required this.onEnter});
   final TourNode node;
+  final Object replay;
+  final bool resume;
   final VoidCallback onEnter;
 
   @override
@@ -276,7 +478,7 @@ class _PointCard extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(color: AppColors.line),
       ),
       child: Column(
@@ -285,42 +487,61 @@ class _PointCard extends StatelessWidget {
           Row(
             children: [
               ClipRRect(
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(12),
                 child: SizedBox(
                   width: 104,
                   height: 76,
-                  child: Image(
-                    image: imageFor(node.panoramaUri),
-                    fit: BoxFit.cover,
-                    semanticLabel: l.preview,
-                    errorBuilder: (_, _, _) => Container(
-                      color: pano ? AppColors.thumbPano : AppColors.thumbFlat,
-                      alignment: Alignment.center,
-                      child: Text(l.preview, style: const TextStyle(fontSize: 12, color: AppColors.text2)),
+                  child: AnimatedSwitcher(
+                    duration: Motion.of(context, 240),
+                    child: Image(
+                      key: ValueKey(node.id),
+                      image: ResizeImage(imageFor(node.panoramaUri), width: 416),
+                      fit: BoxFit.cover,
+                      width: 104,
+                      height: 76,
+                      semanticLabel: l.preview,
+                      errorBuilder: (_, _, _) => Container(
+                        color: pano ? AppColors.thumbPano : AppColors.thumbFlat,
+                        alignment: Alignment.center,
+                        child: Text(l.preview, style: const TextStyle(fontSize: 12, color: AppColors.text2)),
+                      ),
                     ),
                   ),
                 ),
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      node.title(lang),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                child: Entrance(
+                  replay: replay,
+                  duration: 280,
+                  dy: 10,
+                  child: Semantics(
+                    liveRegion: true,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          node.title(lang),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(meta, style: const TextStyle(fontSize: 13, color: AppColors.text3)),
+                      ],
                     ),
-                    const SizedBox(height: 4),
-                    Text(meta, style: const TextStyle(fontSize: 13, color: AppColors.text3)),
-                  ],
+                  ),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 12),
-          PrimaryButton(label: pano ? l.enterTour : l.enterFlat, icon: Icons.language, height: 52, onPressed: onEnter),
+          PrimaryButton(
+            label: resume ? l.resumeHere : (pano ? l.enterTour : l.enterFlat),
+            icon: Icons.language,
+            height: 52,
+            onPressed: onEnter,
+          ),
         ],
       ),
     );
@@ -333,7 +554,7 @@ class _GridPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final p = Paint()..color = AppColors.surface;
+    final p = Paint()..color = AppColors.stripe;
     for (double y = 40; y < size.height; y += 80) {
       canvas.drawLine(Offset(0, y), Offset(size.width, y), p);
     }

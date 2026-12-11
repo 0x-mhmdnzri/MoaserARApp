@@ -62,7 +62,8 @@ import 'app_localizations_fa.dart';
 /// be consistent with the languages listed in the AppLocalizations.supportedLocales
 /// property.
 abstract class AppLocalizations {
-  AppLocalizations(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -70,7 +71,8 @@ abstract class AppLocalizations {
     return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
   }
 
-  static const LocalizationsDelegate<AppLocalizations> delegate = _AppLocalizationsDelegate();
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
 
   /// A list of this localizations delegate along with the default localizations
   /// delegates.
@@ -82,15 +84,19 @@ abstract class AppLocalizations {
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
-  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
-    delegate,
-    GlobalMaterialLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
-  ];
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
 
   /// A list of this localizations delegate's supported locales.
-  static const List<Locale> supportedLocales = <Locale>[Locale('en'), Locale('fa')];
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('fa'),
+  ];
 
   /// No description provided for @appTitle.
   ///
@@ -113,20 +119,8 @@ abstract class AppLocalizations {
   /// No description provided for @splashLoading.
   ///
   /// In fa, this message translates to:
-  /// **'در حال آماده‌سازی تور…'**
+  /// **'در حال آماده‌سازی تور و نقشه…'**
   String get splashLoading;
-
-  /// No description provided for @splashProgress.
-  ///
-  /// In fa, this message translates to:
-  /// **'پیشرفت بارگذاری'**
-  String get splashProgress;
-
-  /// No description provided for @percent.
-  ///
-  /// In fa, this message translates to:
-  /// **'{n}٪'**
-  String percent(String n);
 
   /// No description provided for @splashStart.
   ///
@@ -137,7 +131,7 @@ abstract class AppLocalizations {
   /// No description provided for @splashDemoNote.
   ///
   /// In fa, this message translates to:
-  /// **'نسخه‌ی نمایشی · محتوای نمونه با مجوز آزاد'**
+  /// **'نسخه‌ی نمایشی · تصاویر ۳۶۰° طبقه‌ی ۱'**
   String get splashDemoNote;
 
   /// No description provided for @logoLabel.
@@ -173,44 +167,8 @@ abstract class AppLocalizations {
   /// No description provided for @ob1Body.
   ///
   /// In fa, this message translates to:
-  /// **'انگشت خود را روی صفحه بکشید تا ۳۶۰ درجه بچرخید. با دو انگشت بزرگ‌نمایی کنید، یا حسگر حرکتی را روشن کنید و گوشی را بچرخانید.'**
+  /// **'تصویر بالا را با انگشت بکشید. در تور می‌توانید با دو انگشت بزرگ‌نمایی کنید یا با روشن کردن حسگر حرکتی، گوشی را بچرخانید.'**
   String get ob1Body;
-
-  /// No description provided for @ob1Drag.
-  ///
-  /// In fa, this message translates to:
-  /// **'کشیدن'**
-  String get ob1Drag;
-
-  /// No description provided for @ob1DragSub.
-  ///
-  /// In fa, this message translates to:
-  /// **'نگاه به اطراف'**
-  String get ob1DragSub;
-
-  /// No description provided for @ob1Pinch.
-  ///
-  /// In fa, this message translates to:
-  /// **'دو انگشت'**
-  String get ob1Pinch;
-
-  /// No description provided for @ob1PinchSub.
-  ///
-  /// In fa, this message translates to:
-  /// **'بزرگ‌نمایی'**
-  String get ob1PinchSub;
-
-  /// No description provided for @ob1Gyro.
-  ///
-  /// In fa, this message translates to:
-  /// **'ژیروسکوپ'**
-  String get ob1Gyro;
-
-  /// No description provided for @ob1GyroSub.
-  ///
-  /// In fa, this message translates to:
-  /// **'چرخش گوشی'**
-  String get ob1GyroSub;
 
   /// No description provided for @ob2Title.
   ///
@@ -221,20 +179,8 @@ abstract class AppLocalizations {
   /// No description provided for @ob2Body.
   ///
   /// In fa, this message translates to:
-  /// **'روی پیکان‌ها بزنید تا به مکان بعدی بروید. نقطه‌های سفید روی آثار هنری هستند؛ برای خواندن مشخصات اثر روی آن‌ها بزنید. نقشه‌ی پایین صفحه جای شما را نشان می‌دهد.'**
+  /// **'روی پیکان سفید روی زمین بزنید تا جلو بروید. روی نقطه‌های سفید کنار آثار بزنید تا مشخصاتشان را ببینید.'**
   String get ob2Body;
-
-  /// No description provided for @ob2Arrow.
-  ///
-  /// In fa, this message translates to:
-  /// **'پیکان حرکت'**
-  String get ob2Arrow;
-
-  /// No description provided for @ob2Dot.
-  ///
-  /// In fa, this message translates to:
-  /// **'نقطه‌ی اثر'**
-  String get ob2Dot;
 
   /// No description provided for @ob2Enter.
   ///
@@ -251,7 +197,7 @@ abstract class AppLocalizations {
   /// No description provided for @loginBody.
   ///
   /// In fa, this message translates to:
-  /// **'شماره‌ی موبایل خود را وارد کنید. یک کد تأیید ۶ رقمی برایتان پیامک می‌شود.'**
+  /// **'شماره‌ی موبایل خود را وارد کنید. یک کد ۶ رقمی برایتان پیامک می‌شود. رمز عبور لازم نیست.'**
   String get loginBody;
 
   /// No description provided for @loginPhone.
@@ -269,14 +215,8 @@ abstract class AppLocalizations {
   /// No description provided for @loginPhoneExample.
   ///
   /// In fa, this message translates to:
-  /// **'مثال: ۰۹۱۲۳۴۵۶۷۸۹ (صفر اول لازم نیست)'**
+  /// **'مثال: ۰۹۱۲۳۴۵۶۷۸۹ — صفر اول را لازم نیست بزنید'**
   String get loginPhoneExample;
-
-  /// No description provided for @loginPhoneError.
-  ///
-  /// In fa, this message translates to:
-  /// **'شماره‌ی موبایل باید با ۹ یا ۰۹ شروع شود و ۱۰ یا ۱۱ رقم باشد.'**
-  String get loginPhoneError;
 
   /// No description provided for @loginSend.
   ///
@@ -323,38 +263,20 @@ abstract class AppLocalizations {
   /// No description provided for @otpResendIn.
   ///
   /// In fa, this message translates to:
-  /// **'ارسال دوباره‌ی کد تا {time}'**
-  String otpResendIn(String time);
+  /// **'ارسال دوباره تا'**
+  String get otpResendIn;
 
   /// No description provided for @otpResend.
   ///
   /// In fa, this message translates to:
-  /// **'ارسال دوباره'**
+  /// **'ارسال دوباره‌ی کد'**
   String get otpResend;
-
-  /// No description provided for @otpResent.
-  ///
-  /// In fa, this message translates to:
-  /// **'کد دوباره ارسال شد (نسخه‌ی نمایشی: ۱۲۳۴۵۶).'**
-  String get otpResent;
 
   /// No description provided for @otpDemoHint.
   ///
   /// In fa, this message translates to:
   /// **'نسخه‌ی نمایشی: کد ۱۲۳۴۵۶ است.'**
   String get otpDemoHint;
-
-  /// No description provided for @otpError.
-  ///
-  /// In fa, this message translates to:
-  /// **'کد واردشده درست نیست.'**
-  String get otpError;
-
-  /// No description provided for @otpVerify.
-  ///
-  /// In fa, this message translates to:
-  /// **'تأیید و ورود'**
-  String get otpVerify;
 
   /// No description provided for @backToMap.
   ///
@@ -371,8 +293,8 @@ abstract class AppLocalizations {
   /// No description provided for @nodeSubtitle.
   ///
   /// In fa, this message translates to:
-  /// **'{floor} · عکس‌برداری: {date}'**
-  String nodeSubtitle(String floor, String date);
+  /// **'{floor} · مکان {index} از {total} · عکس‌برداری: {date}'**
+  String nodeSubtitle(String floor, String index, String total, String date);
 
   /// No description provided for @dateTodo.
   ///
@@ -461,13 +383,13 @@ abstract class AppLocalizations {
   /// No description provided for @mapA11y.
   ///
   /// In fa, this message translates to:
-  /// **'نقشه‌ی {floor} با مسیرهای عکس‌برداری‌شده'**
-  String mapA11y(String floor);
+  /// **'نقشه‌ی {floor}، {count} نقطه‌ی عکس'**
+  String mapA11y(String floor, String count);
 
   /// No description provided for @mapSearch.
   ///
   /// In fa, this message translates to:
-  /// **'جستجو در موزه'**
+  /// **'جستجوی مکان یا اثر'**
   String get mapSearch;
 
   /// No description provided for @routeLegend.
@@ -587,7 +509,7 @@ abstract class AppLocalizations {
   /// No description provided for @offline.
   ///
   /// In fa, this message translates to:
-  /// **'آفلاین هستید. مکان‌های ذخیره‌شده در دسترس‌اند.'**
+  /// **'آفلاین هستید؛ مکان‌های ذخیره‌شده باز می‌شوند.'**
   String get offline;
 
   /// No description provided for @placesOf.
@@ -605,7 +527,7 @@ abstract class AppLocalizations {
   /// No description provided for @statusSaved.
   ///
   /// In fa, this message translates to:
-  /// **'ذخیره‌شده'**
+  /// **'ذخیره‌شده برای آفلاین'**
   String get statusSaved;
 
   /// No description provided for @statusNeedsNet.
@@ -613,18 +535,6 @@ abstract class AppLocalizations {
   /// In fa, this message translates to:
   /// **'نیاز به اینترنت'**
   String get statusNeedsNet;
-
-  /// No description provided for @licenseWaiting.
-  ///
-  /// In fa, this message translates to:
-  /// **'مجوز در انتظار'**
-  String get licenseWaiting;
-
-  /// No description provided for @noResults.
-  ///
-  /// In fa, this message translates to:
-  /// **'موردی پیدا نشد.'**
-  String get noResults;
 
   /// No description provided for @settingsTitle.
   ///
@@ -644,22 +554,10 @@ abstract class AppLocalizations {
   /// **'زبان برنامه'**
   String get appLanguage;
 
-  /// No description provided for @displayData.
-  ///
-  /// In fa, this message translates to:
-  /// **'نمایش و داده'**
-  String get displayData;
-
-  /// No description provided for @gyroSetting.
-  ///
-  /// In fa, this message translates to:
-  /// **'حسگر حرکتی (ژیروسکوپ)'**
-  String get gyroSetting;
-
   /// No description provided for @gyroSettingSub.
   ///
   /// In fa, this message translates to:
-  /// **'با چرخاندن گوشی به اطراف نگاه کنید'**
+  /// **'نگاه به اطراف با چرخاندن گوشی'**
   String get gyroSettingSub;
 
   /// No description provided for @wifiOnly.
@@ -671,7 +569,7 @@ abstract class AppLocalizations {
   /// No description provided for @wifiOnlySub.
   ///
   /// In fa, this message translates to:
-  /// **'پانوراماهای بزرگ فقط روی Wi-Fi دریافت شوند'**
+  /// **'صرفه‌جویی در اینترنت همراه'**
   String get wifiOnlySub;
 
   /// No description provided for @offlineCache.
@@ -679,12 +577,6 @@ abstract class AppLocalizations {
   /// In fa, this message translates to:
   /// **'حافظه‌ی آفلاین'**
   String get offlineCache;
-
-  /// No description provided for @offlineCacheSub.
-  ///
-  /// In fa, this message translates to:
-  /// **'مکان‌های دیده‌شده'**
-  String get offlineCacheSub;
 
   /// No description provided for @clear.
   ///
@@ -695,14 +587,8 @@ abstract class AppLocalizations {
   /// No description provided for @cacheCleared.
   ///
   /// In fa, this message translates to:
-  /// **'حافظه‌ی آفلاین پاک شد.'**
+  /// **'حافظه‌ی آفلاین پاک شد'**
   String get cacheCleared;
-
-  /// No description provided for @about.
-  ///
-  /// In fa, this message translates to:
-  /// **'درباره'**
-  String get about;
 
   /// No description provided for @licenses.
   ///
@@ -721,12 +607,6 @@ abstract class AppLocalizations {
   /// In fa, this message translates to:
   /// **'خروج از حساب'**
   String get logout;
-
-  /// No description provided for @versionLine.
-  ///
-  /// In fa, this message translates to:
-  /// **'نسخه ۰٫۱ · نسخه‌ی تور: {version}\nتصاویر از منابع با مجوز آزاد؛ فهرست کامل در بخش مجوزها.'**
-  String versionLine(String version);
 
   /// No description provided for @contentLicenses.
   ///
@@ -775,9 +655,508 @@ abstract class AppLocalizations {
   /// In fa, this message translates to:
   /// **'تلاش دوباره'**
   String get retry;
+
+  /// No description provided for @loginValid.
+  ///
+  /// In fa, this message translates to:
+  /// **'شماره درست است.'**
+  String get loginValid;
+
+  /// No description provided for @loginErrEmpty.
+  ///
+  /// In fa, this message translates to:
+  /// **'شماره‌ی موبایل را وارد کنید.'**
+  String get loginErrEmpty;
+
+  /// No description provided for @loginErrStart.
+  ///
+  /// In fa, this message translates to:
+  /// **'شماره‌ی موبایل باید با ۹ شروع شود.'**
+  String get loginErrStart;
+
+  /// No description provided for @loginErrLength.
+  ///
+  /// In fa, this message translates to:
+  /// **'شماره باید ۱۰ رقم باشد؛ {n} رقم دیگر.'**
+  String loginErrLength(String n);
+
+  /// No description provided for @loginClear.
+  ///
+  /// In fa, this message translates to:
+  /// **'پاک کردن شماره'**
+  String get loginClear;
+
+  /// No description provided for @loginCount.
+  ///
+  /// In fa, this message translates to:
+  /// **'{n}/{total}'**
+  String loginCount(String n, String total);
+
+  /// No description provided for @otpSent.
+  ///
+  /// In fa, this message translates to:
+  /// **'کد تأیید پیامک شد'**
+  String get otpSent;
+
+  /// No description provided for @otpAutofill.
+  ///
+  /// In fa, this message translates to:
+  /// **'نمونه: شبیه‌سازی دریافت خودکار پیامک'**
+  String get otpAutofill;
+
+  /// No description provided for @otpChecking.
+  ///
+  /// In fa, this message translates to:
+  /// **'در حال بررسی کد…'**
+  String get otpChecking;
+
+  /// No description provided for @otpWrong.
+  ///
+  /// In fa, this message translates to:
+  /// **'کد اشتباه است. {n} تلاش دیگر دارید.'**
+  String otpWrong(String n);
+
+  /// No description provided for @otpLocked.
+  ///
+  /// In fa, this message translates to:
+  /// **'تلاش‌ها تمام شد. یک کد جدید بگیرید.'**
+  String get otpLocked;
+
+  /// No description provided for @otpAuto.
+  ///
+  /// In fa, this message translates to:
+  /// **'کد را وارد کنید؛ پس از رقم ششم خودکار بررسی می‌شود.'**
+  String get otpAuto;
+
+  /// No description provided for @otpTriesLeft.
+  ///
+  /// In fa, this message translates to:
+  /// **'{n} تلاش باقی'**
+  String otpTriesLeft(String n);
+
+  /// No description provided for @otpWelcome.
+  ///
+  /// In fa, this message translates to:
+  /// **'خوش آمدید!'**
+  String get otpWelcome;
+
+  /// No description provided for @otpWelcomeBody.
+  ///
+  /// In fa, this message translates to:
+  /// **'حساب شما تأیید شد. مکان‌های دیده‌شده و آثار ذخیره‌شده‌تان روی همین حساب می‌ماند.'**
+  String get otpWelcomeBody;
+
+  /// No description provided for @previous.
+  ///
+  /// In fa, this message translates to:
+  /// **'قبلی'**
+  String get previous;
+
+  /// No description provided for @nextOrTry.
+  ///
+  /// In fa, this message translates to:
+  /// **'بعدی (یا اول امتحان کنید)'**
+  String get nextOrTry;
+
+  /// No description provided for @obPracticeLabel.
+  ///
+  /// In fa, this message translates to:
+  /// **'پانورامای تمرینی؛ بکشید یا از دکمه‌ها استفاده کنید'**
+  String get obPracticeLabel;
+
+  /// No description provided for @obLookDone.
+  ///
+  /// In fa, this message translates to:
+  /// **'عالی! همین است.'**
+  String get obLookDone;
+
+  /// No description provided for @lookLeft.
+  ///
+  /// In fa, this message translates to:
+  /// **'نگاه به چپ'**
+  String get lookLeft;
+
+  /// No description provided for @lookRight.
+  ///
+  /// In fa, this message translates to:
+  /// **'نگاه به راست'**
+  String get lookRight;
+
+  /// No description provided for @walkForward.
+  ///
+  /// In fa, this message translates to:
+  /// **'حرکت به جلو'**
+  String get walkForward;
+
+  /// No description provided for @obWalkDone.
+  ///
+  /// In fa, this message translates to:
+  /// **'رسیدید به مکان بعدی'**
+  String get obWalkDone;
+
+  /// No description provided for @loadingPlace.
+  ///
+  /// In fa, this message translates to:
+  /// **'در حال بارگذاری مکان…'**
+  String get loadingPlace;
+
+  /// No description provided for @movingToNext.
+  ///
+  /// In fa, this message translates to:
+  /// **'در حال رفتن به مکان بعدی'**
+  String get movingToNext;
+
+  /// No description provided for @coachArrow.
+  ///
+  /// In fa, this message translates to:
+  /// **'برای جلو رفتن روی پیکان بزنید'**
+  String get coachArrow;
+
+  /// No description provided for @gotIt.
+  ///
+  /// In fa, this message translates to:
+  /// **'فهمیدم'**
+  String get gotIt;
+
+  /// No description provided for @fullscreen.
+  ///
+  /// In fa, this message translates to:
+  /// **'حالت تمام‌صفحه'**
+  String get fullscreen;
+
+  /// No description provided for @showControls.
+  ///
+  /// In fa, this message translates to:
+  /// **'نمایش کنترل‌ها'**
+  String get showControls;
+
+  /// No description provided for @closeArtwork.
+  ///
+  /// In fa, this message translates to:
+  /// **'بستن مشخصات اثر'**
+  String get closeArtwork;
+
+  /// No description provided for @zoomToast.
+  ///
+  /// In fa, this message translates to:
+  /// **'بزرگ‌نمایی ×{z}'**
+  String zoomToast(String z);
+
+  /// No description provided for @gyroOnToast.
+  ///
+  /// In fa, this message translates to:
+  /// **'حسگر حرکتی روشن شد؛ گوشی را بچرخانید'**
+  String get gyroOnToast;
+
+  /// No description provided for @gyroOffToast.
+  ///
+  /// In fa, this message translates to:
+  /// **'حسگر حرکتی خاموش شد'**
+  String get gyroOffToast;
+
+  /// No description provided for @facingNorth.
+  ///
+  /// In fa, this message translates to:
+  /// **'رو به شمال'**
+  String get facingNorth;
+
+  /// No description provided for @searchPlaces.
+  ///
+  /// In fa, this message translates to:
+  /// **'جستجوی مکان‌ها'**
+  String get searchPlaces;
+
+  /// No description provided for @closeToTour.
+  ///
+  /// In fa, this message translates to:
+  /// **'بستن و بازگشت به تور'**
+  String get closeToTour;
+
+  /// No description provided for @textBigger.
+  ///
+  /// In fa, this message translates to:
+  /// **'بزرگ کردن متن'**
+  String get textBigger;
+
+  /// No description provided for @textSmaller.
+  ///
+  /// In fa, this message translates to:
+  /// **'کوچک کردن متن'**
+  String get textSmaller;
+
+  /// No description provided for @showInTour.
+  ///
+  /// In fa, this message translates to:
+  /// **'نمایش در تور'**
+  String get showInTour;
+
+  /// No description provided for @readMore.
+  ///
+  /// In fa, this message translates to:
+  /// **'بیشتر بخوانید'**
+  String get readMore;
+
+  /// No description provided for @less.
+  ///
+  /// In fa, this message translates to:
+  /// **'کمتر'**
+  String get less;
+
+  /// No description provided for @fullPage.
+  ///
+  /// In fa, this message translates to:
+  /// **'صفحه‌ی کامل'**
+  String get fullPage;
+
+  /// No description provided for @collapse.
+  ///
+  /// In fa, this message translates to:
+  /// **'کوچک کردن'**
+  String get collapse;
+
+  /// No description provided for @expand.
+  ///
+  /// In fa, this message translates to:
+  /// **'بزرگ کردن'**
+  String get expand;
+
+  /// No description provided for @licensePendingShort.
+  ///
+  /// In fa, this message translates to:
+  /// **'مجوز: در انتظار بررسی (LICENSE_TODO)'**
+  String get licensePendingShort;
+
+  /// No description provided for @savedAdded.
+  ///
+  /// In fa, this message translates to:
+  /// **'به مجموعه‌ی من اضافه شد'**
+  String get savedAdded;
+
+  /// No description provided for @savedRemoved.
+  ///
+  /// In fa, this message translates to:
+  /// **'از مجموعه‌ی من حذف شد'**
+  String get savedRemoved;
+
+  /// No description provided for @saveToCollection.
+  ///
+  /// In fa, this message translates to:
+  /// **'ذخیره در مجموعه‌ی من'**
+  String get saveToCollection;
+
+  /// No description provided for @lastPlace.
+  ///
+  /// In fa, this message translates to:
+  /// **'آخرین مکان شما'**
+  String get lastPlace;
+
+  /// No description provided for @resumeHere.
+  ///
+  /// In fa, this message translates to:
+  /// **'ادامه از همین‌جا'**
+  String get resumeHere;
+
+  /// No description provided for @typeArtwork.
+  ///
+  /// In fa, this message translates to:
+  /// **'اثر هنری'**
+  String get typeArtwork;
+
+  /// No description provided for @clearSearch.
+  ///
+  /// In fa, this message translates to:
+  /// **'پاک کردن جستجو'**
+  String get clearSearch;
+
+  /// No description provided for @recentSearches.
+  ///
+  /// In fa, this message translates to:
+  /// **'جستجوهای اخیر:'**
+  String get recentSearches;
+
+  /// No description provided for @dismiss.
+  ///
+  /// In fa, this message translates to:
+  /// **'بستن پیام'**
+  String get dismiss;
+
+  /// No description provided for @searchResults.
+  ///
+  /// In fa, this message translates to:
+  /// **'نتیجه‌های جستجو'**
+  String get searchResults;
+
+  /// No description provided for @itemCount.
+  ///
+  /// In fa, this message translates to:
+  /// **'{n} مورد'**
+  String itemCount(String n);
+
+  /// No description provided for @statusOnline.
+  ///
+  /// In fa, this message translates to:
+  /// **'آنلاین'**
+  String get statusOnline;
+
+  /// No description provided for @loading.
+  ///
+  /// In fa, this message translates to:
+  /// **'در حال بارگذاری'**
+  String get loading;
+
+  /// No description provided for @noResultsFor.
+  ///
+  /// In fa, this message translates to:
+  /// **'نتیجه‌ای برای «{q}» پیدا نشد'**
+  String noResultsFor(String q);
+
+  /// No description provided for @noResultsHint.
+  ///
+  /// In fa, this message translates to:
+  /// **'املای کلمه را بررسی کنید یا نام گالری را جستجو کنید.'**
+  String get noResultsHint;
+
+  /// No description provided for @backLabel.
+  ///
+  /// In fa, this message translates to:
+  /// **'بازگشت'**
+  String get backLabel;
+
+  /// No description provided for @tourAndData.
+  ///
+  /// In fa, this message translates to:
+  /// **'تجربه‌ی تور و داده'**
+  String get tourAndData;
+
+  /// No description provided for @gyroOnShort.
+  ///
+  /// In fa, this message translates to:
+  /// **'حسگر حرکتی روشن شد'**
+  String get gyroOnShort;
+
+  /// No description provided for @wifiOnlyOn.
+  ///
+  /// In fa, this message translates to:
+  /// **'فقط با Wi-Fi دانلود می‌شود'**
+  String get wifiOnlyOn;
+
+  /// No description provided for @wifiOnlyOff.
+  ///
+  /// In fa, this message translates to:
+  /// **'دانلود با اینترنت همراه هم مجاز شد'**
+  String get wifiOnlyOff;
+
+  /// No description provided for @calmMotion.
+  ///
+  /// In fa, this message translates to:
+  /// **'کاهش حرکت'**
+  String get calmMotion;
+
+  /// No description provided for @calmMotionSub.
+  ///
+  /// In fa, this message translates to:
+  /// **'جابه‌جایی نرم و بدون زوم'**
+  String get calmMotionSub;
+
+  /// No description provided for @calmOn.
+  ///
+  /// In fa, this message translates to:
+  /// **'انیمیشن‌ها ملایم شدند'**
+  String get calmOn;
+
+  /// No description provided for @calmOff.
+  ///
+  /// In fa, this message translates to:
+  /// **'انیمیشن‌ها عادی شدند'**
+  String get calmOff;
+
+  /// No description provided for @haptics.
+  ///
+  /// In fa, this message translates to:
+  /// **'لرزش لمسی'**
+  String get haptics;
+
+  /// No description provided for @hapticsSub.
+  ///
+  /// In fa, this message translates to:
+  /// **'بازخورد کوتاه هنگام حرکت'**
+  String get hapticsSub;
+
+  /// No description provided for @hapticsOn.
+  ///
+  /// In fa, this message translates to:
+  /// **'لرزش لمسی روشن شد'**
+  String get hapticsOn;
+
+  /// No description provided for @hapticsOff.
+  ///
+  /// In fa, this message translates to:
+  /// **'لرزش لمسی خاموش شد'**
+  String get hapticsOff;
+
+  /// No description provided for @clearing.
+  ///
+  /// In fa, this message translates to:
+  /// **'در حال پاک کردن…'**
+  String get clearing;
+
+  /// No description provided for @cacheEmpty.
+  ///
+  /// In fa, this message translates to:
+  /// **'خالی است'**
+  String get cacheEmpty;
+
+  /// No description provided for @cacheSize.
+  ///
+  /// In fa, this message translates to:
+  /// **'{mb} مگابایت'**
+  String cacheSize(String mb);
+
+  /// No description provided for @clearConfirm.
+  ///
+  /// In fa, this message translates to:
+  /// **'پاک شود'**
+  String get clearConfirm;
+
+  /// No description provided for @cancel.
+  ///
+  /// In fa, this message translates to:
+  /// **'انصراف'**
+  String get cancel;
+
+  /// No description provided for @accountAbout.
+  ///
+  /// In fa, this message translates to:
+  /// **'حساب و درباره'**
+  String get accountAbout;
+
+  /// No description provided for @appVersion.
+  ///
+  /// In fa, this message translates to:
+  /// **'نسخه ۰٫۱'**
+  String get appVersion;
+
+  /// No description provided for @logoutTitle.
+  ///
+  /// In fa, this message translates to:
+  /// **'از حساب خارج شوید؟'**
+  String get logoutTitle;
+
+  /// No description provided for @logoutBody.
+  ///
+  /// In fa, this message translates to:
+  /// **'آثار ذخیره‌شده روی حساب می‌مانند و با ورود دوباره برمی‌گردند.'**
+  String get logoutBody;
+
+  /// No description provided for @logoutConfirm.
+  ///
+  /// In fa, this message translates to:
+  /// **'تأیید خروج'**
+  String get logoutConfirm;
 }
 
-class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
   const _AppLocalizationsDelegate();
 
   @override
@@ -786,7 +1165,8 @@ class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> 
   }
 
   @override
-  bool isSupported(Locale locale) => <String>['en', 'fa'].contains(locale.languageCode);
+  bool isSupported(Locale locale) =>
+      <String>['en', 'fa'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;

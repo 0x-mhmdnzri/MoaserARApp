@@ -4,19 +4,33 @@ import 'package:shared_preferences/shared_preferences.dart';
 const demoOtp = '123456';
 
 class AppSettings {
-  const AppSettings({this.lang = 'fa', this.gyro = false, this.wifiOnly = true, this.onboarded = false});
+  const AppSettings({
+    this.lang = 'fa',
+    this.gyro = false,
+    this.wifiOnly = true,
+    this.onboarded = false,
+    this.calm = false,
+    this.haptic = true,
+  });
 
   final String lang;
   final bool gyro;
   final bool wifiOnly;
   final bool onboarded;
 
-  AppSettings copyWith({String? lang, bool? gyro, bool? wifiOnly, bool? onboarded}) => AppSettings(
-    lang: lang ?? this.lang,
-    gyro: gyro ?? this.gyro,
-    wifiOnly: wifiOnly ?? this.wifiOnly,
-    onboarded: onboarded ?? this.onboarded,
-  );
+  /// In-app "reduce motion", on top of the system setting.
+  final bool calm;
+  final bool haptic;
+
+  AppSettings copyWith({String? lang, bool? gyro, bool? wifiOnly, bool? onboarded, bool? calm, bool? haptic}) =>
+      AppSettings(
+        lang: lang ?? this.lang,
+        gyro: gyro ?? this.gyro,
+        wifiOnly: wifiOnly ?? this.wifiOnly,
+        onboarded: onboarded ?? this.onboarded,
+        calm: calm ?? this.calm,
+        haptic: haptic ?? this.haptic,
+      );
 }
 
 class SettingsStore {
@@ -28,6 +42,8 @@ class SettingsStore {
     gyro: _prefs.getBool('gyro') ?? false,
     wifiOnly: _prefs.getBool('wifiOnly') ?? true,
     onboarded: _prefs.getBool('onboarded') ?? false,
+    calm: _prefs.getBool('calm') ?? false,
+    haptic: _prefs.getBool('haptic') ?? true,
   );
 
   Future<void> write(AppSettings s) async {
@@ -35,10 +51,38 @@ class SettingsStore {
     await _prefs.setBool('gyro', s.gyro);
     await _prefs.setBool('wifiOnly', s.wifiOnly);
     await _prefs.setBool('onboarded', s.onboarded);
+    await _prefs.setBool('calm', s.calm);
+    await _prefs.setBool('haptic', s.haptic);
   }
 
   String? get phone => _prefs.getString('phone');
   Future<void> setPhone(String? phone) => phone == null ? _prefs.remove('phone') : _prefs.setString('phone', phone);
+
+  /// The viewer's one-time "tap the arrow" coach mark was dismissed.
+  bool get coachSeen => _prefs.getBool('coachSeen') ?? false;
+  Future<void> setCoachSeen() => _prefs.setBool('coachSeen', true);
+
+  /// Last node the visitor stood on ("continue from here" on the map).
+  String? get lastNode => _prefs.getString('lastNode');
+  Future<void> setLastNode(String id) => _prefs.setString('lastNode', id);
+
+  /// Artwork ids in "my collection". Kept on logout (design: they come back
+  /// on the next sign-in); shortcut: device-local, no account sync yet.
+  Set<String> get saved => (_prefs.getStringList('saved') ?? const []).toSet();
+  Future<void> setSaved(Set<String> ids) => _prefs.setStringList('saved', ids.toList());
+
+  /// Newest first, at most [maxRecents].
+  List<String> get recents => _prefs.getStringList('recents') ?? const [];
+  Future<void> setRecents(List<String> q) => _prefs.setStringList('recents', q);
+}
+
+const maxRecents = 3;
+
+/// Puts [q] first, drops duplicates and blanks, keeps [maxRecents].
+List<String> pushRecent(List<String> recents, String q) {
+  final t = q.trim();
+  if (t.isEmpty) return recents;
+  return [t, ...recents.where((r) => r != t)].take(maxRecents).toList();
 }
 
 /// Persian/Arabic digits → ASCII; drops spaces and dashes.

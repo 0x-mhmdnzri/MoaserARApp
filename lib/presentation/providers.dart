@@ -1,4 +1,5 @@
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -48,14 +49,45 @@ class AuthController extends Notifier<String?> {
 
 final authProvider = NotifierProvider<AuthController, String?>(AuthController.new);
 
-/// Current node id; null means the tour's start node.
+/// Current node id; null means the tour's start node. Starts at the last
+/// node visited, so the map can offer "continue from here".
 class CurrentNode extends Notifier<String?> {
   @override
-  String? build() => null;
-  void go(String id) => state = id;
+  String? build() => ref.watch(settingsStoreProvider).lastNode;
+  void go(String id) {
+    state = id;
+    ref.read(settingsStoreProvider).setLastNode(id);
+  }
 }
 
 final currentNodeProvider = NotifierProvider<CurrentNode, String?>(CurrentNode.new);
+
+/// Artwork ids saved to "my collection".
+class SavedArtworks extends Notifier<Set<String>> {
+  @override
+  Set<String> build() => ref.watch(settingsStoreProvider).saved;
+
+  /// Returns true when [id] is now saved.
+  bool toggle(String id) {
+    final now = !state.contains(id);
+    state = now ? {...state, id} : ({...state}..remove(id));
+    ref.read(settingsStoreProvider).setSaved(state);
+    return now;
+  }
+}
+
+final savedProvider = NotifierProvider<SavedArtworks, Set<String>>(SavedArtworks.new);
+
+class RecentSearches extends Notifier<List<String>> {
+  @override
+  List<String> build() => ref.watch(settingsStoreProvider).recents;
+  void add(String q) {
+    state = pushRecent(state, q);
+    ref.read(settingsStoreProvider).setRecents(state);
+  }
+}
+
+final recentsProvider = NotifierProvider<RecentSearches, List<String>>(RecentSearches.new);
 
 /// Connectivity; plugin errors (e.g. in tests) count as online.
 final onlineProvider = StreamProvider<bool>((ref) async* {
@@ -82,3 +114,10 @@ final onWifiProvider = FutureProvider<bool>((ref) async {
 final offlineAvailableProvider = FutureProvider.family<bool, String>(
   (ref, uri) => ref.watch(repositoryProvider).isAvailableOffline(uri),
 );
+
+/// Bytes of downloaded media in the disk cache (0 if the cache manager does
+/// not expose its store).
+final cacheSizeProvider = FutureProvider<int>((ref) async {
+  final c = ref.watch(repositoryProvider).cache;
+  return c is CacheManager ? c.store.getCacheSize() : 0;
+});

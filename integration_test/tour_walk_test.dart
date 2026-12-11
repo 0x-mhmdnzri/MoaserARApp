@@ -26,6 +26,8 @@ void main() {
     await t.pumpAndSettle();
     await t.enterText(find.byKey(const Key('otp')), '123456'); // auto-submits at 6 digits
     await t.pumpAndSettle(const Duration(seconds: 2));
+    await t.tap(find.text('ورود به موزه')); // welcome step after a verified code
+    await t.pumpAndSettle();
 
     // Map hub → enter the tour at the first photo point.
     await t.tap(find.text('ورود به تور ۳۶۰°'));

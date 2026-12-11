@@ -24,6 +24,7 @@ class TourApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final lang = ref.watch(settingsProvider.select((s) => s.lang));
+    final calm = ref.watch(settingsProvider.select((s) => s.calm));
     return MaterialApp.router(
       onGenerateTitle: (c) => AppLocalizations.of(c).appTitleShort,
       debugShowCheckedModeBanner: false,
@@ -37,6 +38,13 @@ class TourApp extends ConsumerWidget {
         GlobalCupertinoLocalizations.delegate,
       ],
       routerConfig: ref.watch(routerProvider),
+      // The in-app "reduce motion" switch joins the system setting, so every
+      // widget only has to check MediaQuery.disableAnimationsOf.
+      builder: (context, child) {
+        final mq = MediaQuery.of(context);
+        if (!calm || mq.disableAnimations) return child!;
+        return MediaQuery(data: mq.copyWith(disableAnimations: true), child: child!);
+      },
     );
   }
 }

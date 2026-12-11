@@ -1,6 +1,8 @@
-import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+
+import '../core/theme.dart';
 
 import 'pages/explore_page.dart';
 import 'pages/licenses_page.dart';
@@ -28,25 +30,48 @@ final routerProvider = Provider<GoRouter>((ref) {
       final authed = ref.read(authProvider) != null;
       final loc = state.matchedLocation;
       if (!authed && !_public.contains(loc)) return '/login';
-      if (authed && (loc == '/login' || loc == '/otp')) {
+      // /otp stays: it shows its own "welcome" step before moving on.
+      if (authed && loc == '/login') {
         return ref.read(settingsProvider).onboarded ? '/map' : '/onboarding';
       }
       if (loc == '/otp' && state.extra is! String) return '/login';
       return null;
     },
     routes: [
-      GoRoute(path: '/', builder: (_, _) => const SplashPage()),
-      GoRoute(path: '/login', builder: (_, _) => const LoginPage()),
-      GoRoute(
-        path: '/otp',
-        builder: (_, s) => OtpPage(phone: s.extra! as String),
-      ),
-      GoRoute(path: '/onboarding', builder: (_, _) => const OnboardingPage()),
-      GoRoute(path: '/map', builder: (_, _) => const MapPage()),
-      GoRoute(path: '/tour', builder: (_, _) => const ViewerPage()),
-      GoRoute(path: '/explore', builder: (_, _) => const ExplorePage()),
-      GoRoute(path: '/settings', builder: (_, _) => const SettingsPage()),
-      GoRoute(path: '/licenses', builder: (_, _) => const LicensesPage()),
+      _route('/', (_) => const SplashPage()),
+      _route('/login', (_) => const LoginPage()),
+      _route('/otp', (s) => OtpPage(phone: s.extra! as String)),
+      _route('/onboarding', (_) => const OnboardingPage()),
+      _route('/map', (_) => const MapPage()),
+      _route('/tour', (_) => const ViewerPage()),
+      _route('/explore', (_) => const ExplorePage()),
+      _route('/settings', (_) => const SettingsPage()),
+      _route('/licenses', (_) => const LicensesPage()),
     ],
   );
 });
+
+/// Every screen enters with the design's fade + 12px rise (320 ms, ease-out);
+/// the screen underneath fades slightly. Instant under reduced motion.
+GoRoute _route(String path, Widget Function(GoRouterState) page) => GoRoute(
+  path: path,
+  pageBuilder: (context, state) => CustomTransitionPage(
+    key: state.pageKey,
+    child: page(state),
+    transitionDuration: Motion.of(context, 320),
+    reverseTransitionDuration: Motion.of(context, 220),
+    transitionsBuilder: (context, a, secondary, child) {
+      final curved = CurvedAnimation(parent: a, curve: Motion.out, reverseCurve: Curves.easeIn);
+      return FadeTransition(
+        opacity: Tween(begin: 1.0, end: 0.6).animate(secondary),
+        child: FadeTransition(
+          opacity: curved,
+          child: SlideTransition(
+            position: Tween(begin: const Offset(0, 0.015), end: Offset.zero).animate(curved),
+            child: child,
+          ),
+        ),
+      );
+    },
+  ),
+);

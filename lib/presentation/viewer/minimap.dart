@@ -18,8 +18,15 @@ Offset planPoint(TourNode n, Rect room) {
 /// points (white) and the current point (turquoise) with a facing cone.
 /// Map up = yaw 0. Inner walls are not drawn: no verified plan exists yet.
 class FloorPlanPainter extends CustomPainter {
-  FloorPlanPainter({required this.tour, required this.floor, required this.current, this.yaw, this.large = false})
-    : super(repaint: yaw);
+  FloorPlanPainter({
+    required this.tour,
+    required this.floor,
+    required this.current,
+    this.yaw,
+    this.large = false,
+    this.hereAt,
+    this.routeT = 1,
+  }) : super(repaint: yaw);
 
   final Tour tour;
   final int floor;
@@ -28,6 +35,13 @@ class FloorPlanPainter extends CustomPainter {
 
   /// Full-screen map style (thicker lines; points are widgets instead).
   final bool large;
+
+  /// Where to draw the current point (animated by [Minimap]); defaults to
+  /// the current node's plan position.
+  final Offset? hereAt;
+
+  /// 0..1: how much of the route is drawn (the map draws it in on open).
+  final double routeT;
 
   static Rect roomOf(Size size, {required bool large}) => (Offset.zero & size).deflate(large ? 24 : 4);
 
@@ -50,11 +64,23 @@ class FloorPlanPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round
       ..strokeWidth = large ? 7 : 4
       ..color = AppColors.route.withValues(alpha: large ? 0.85 : 0.8);
+    // Each link once (A→B and B→A are one corridor), drawn in tour order so
+    // the route grows like a walk.
+    final seen = <String>{};
+    final segs = <(Offset, Offset)>[];
     for (final n in nodes) {
       for (final h in n.hotspots) {
         final t = tour.node(h.targetNodeId);
-        if (t.floor == floor) canvas.drawLine(planPoint(n, rect), planPoint(t, rect), route);
+        final key = ([n.id, t.id]..sort()).join('|');
+        if (t.floor == floor && seen.add(key)) segs.add((planPoint(n, rect), planPoint(t, rect)));
       }
+    }
+    var budget = segs.fold<double>(0, (s, e) => s + (e.$2 - e.$1).distance) * routeT;
+    for (final (a, b) in segs) {
+      if (budget <= 0) break;
+      final len = (b - a).distance;
+      canvas.drawLine(a, len <= budget ? b : a + (b - a) * (budget / len), route);
+      budget -= len;
     }
     if (large) return;
 
@@ -63,7 +89,7 @@ class FloorPlanPainter extends CustomPainter {
     }
     final cur = current == null ? null : tour.node(current!);
     if (cur == null || cur.floor != floor) return;
-    final c = planPoint(cur, rect);
+    final c = hereAt ?? planPoint(cur, rect);
     if (yaw != null) {
       final a = (yaw!.value - 90) * math.pi / 180;
       const spread = 0.5;
@@ -83,7 +109,12 @@ class FloorPlanPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(FloorPlanPainter old) =>
-      old.current != current || old.floor != floor || old.tour != tour || old.large != large;
+      old.current != current ||
+      old.floor != floor ||
+      old.tour != tour ||
+      old.large != large ||
+      old.hereAt != hereAt ||
+      old.routeT != routeT;
 }
 
 /// Viewer's bottom map card (148dp); tap opens the Map screen.
@@ -94,6 +125,8 @@ class Minimap extends StatelessWidget {
   final TourNode node;
   final ValueNotifier<double> yaw;
   final VoidCallback onTap;
+
+  static const _size = Size(128, 100);
 
   @override
   Widget build(BuildContext context) {
@@ -120,10 +153,16 @@ class Minimap extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 6),
-            RepaintBoundary(
-              child: CustomPaint(
-                size: const Size(128, 100),
-                painter: FloorPlanPainter(tour: tour, floor: node.floor, current: node.id, yaw: yaw),
+            // The "you are here" dot glides to the new node (520 ms).
+            TweenAnimationBuilder<Offset>(
+              tween: Tween(end: planPoint(node, FloorPlanPainter.roomOf(_size, large: false))),
+              duration: Motion.of(context, 520),
+              curve: Motion.out,
+              builder: (context, at, _) => RepaintBoundary(
+                child: CustomPaint(
+                  size: _size,
+                  painter: FloorPlanPainter(tour: tour, floor: node.floor, current: node.id, yaw: yaw, hereAt: at),
+                ),
               ),
             ),
           ],

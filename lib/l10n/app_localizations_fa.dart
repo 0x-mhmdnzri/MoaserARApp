@@ -16,24 +16,17 @@ class AppLocalizationsFa extends AppLocalizations {
   String get appTitleShort => 'TMOCA VIRTUAL TOUR';
 
   @override
-  String get splashTagline => 'از هر جا در موزه قدم بزنید، به اطراف نگاه کنید و درباره‌ی آثار بخوانید.';
+  String get splashTagline =>
+      'از هر جا در موزه قدم بزنید، به اطراف نگاه کنید و درباره‌ی آثار بخوانید.';
 
   @override
-  String get splashLoading => 'در حال آماده‌سازی تور…';
-
-  @override
-  String get splashProgress => 'پیشرفت بارگذاری';
-
-  @override
-  String percent(String n) {
-    return '$n٪';
-  }
+  String get splashLoading => 'در حال آماده‌سازی تور و نقشه…';
 
   @override
   String get splashStart => 'شروع تور';
 
   @override
-  String get splashDemoNote => 'نسخه‌ی نمایشی · محتوای نمونه با مجوز آزاد';
+  String get splashDemoNote => 'نسخه‌ی نمایشی · تصاویر ۳۶۰° طبقه‌ی ۱';
 
   @override
   String get logoLabel => 'نشان تور مجازی';
@@ -54,38 +47,14 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get ob1Body =>
-      'انگشت خود را روی صفحه بکشید تا ۳۶۰ درجه بچرخید. با دو انگشت بزرگ‌نمایی کنید، یا حسگر حرکتی را روشن کنید و گوشی را بچرخانید.';
-
-  @override
-  String get ob1Drag => 'کشیدن';
-
-  @override
-  String get ob1DragSub => 'نگاه به اطراف';
-
-  @override
-  String get ob1Pinch => 'دو انگشت';
-
-  @override
-  String get ob1PinchSub => 'بزرگ‌نمایی';
-
-  @override
-  String get ob1Gyro => 'ژیروسکوپ';
-
-  @override
-  String get ob1GyroSub => 'چرخش گوشی';
+      'تصویر بالا را با انگشت بکشید. در تور می‌توانید با دو انگشت بزرگ‌نمایی کنید یا با روشن کردن حسگر حرکتی، گوشی را بچرخانید.';
 
   @override
   String get ob2Title => 'قدم بزنید و کشف کنید';
 
   @override
   String get ob2Body =>
-      'روی پیکان‌ها بزنید تا به مکان بعدی بروید. نقطه‌های سفید روی آثار هنری هستند؛ برای خواندن مشخصات اثر روی آن‌ها بزنید. نقشه‌ی پایین صفحه جای شما را نشان می‌دهد.';
-
-  @override
-  String get ob2Arrow => 'پیکان حرکت';
-
-  @override
-  String get ob2Dot => 'نقطه‌ی اثر';
+      'روی پیکان سفید روی زمین بزنید تا جلو بروید. روی نقطه‌های سفید کنار آثار بزنید تا مشخصاتشان را ببینید.';
 
   @override
   String get ob2Enter => 'ورود به موزه';
@@ -94,7 +63,8 @@ class AppLocalizationsFa extends AppLocalizations {
   String get loginTitle => 'ورود یا ثبت‌نام';
 
   @override
-  String get loginBody => 'شماره‌ی موبایل خود را وارد کنید. یک کد تأیید ۶ رقمی برایتان پیامک می‌شود.';
+  String get loginBody =>
+      'شماره‌ی موبایل خود را وارد کنید. یک کد ۶ رقمی برایتان پیامک می‌شود. رمز عبور لازم نیست.';
 
   @override
   String get loginPhone => 'شماره‌ی موبایل';
@@ -103,10 +73,8 @@ class AppLocalizationsFa extends AppLocalizations {
   String get loginPhoneHint => '912 345 6789';
 
   @override
-  String get loginPhoneExample => 'مثال: ۰۹۱۲۳۴۵۶۷۸۹ (صفر اول لازم نیست)';
-
-  @override
-  String get loginPhoneError => 'شماره‌ی موبایل باید با ۹ یا ۰۹ شروع شود و ۱۰ یا ۱۱ رقم باشد.';
+  String get loginPhoneExample =>
+      'مثال: ۰۹۱۲۳۴۵۶۷۸۹ — صفر اول را لازم نیست بزنید';
 
   @override
   String get loginSend => 'دریافت کد تأیید';
@@ -132,24 +100,13 @@ class AppLocalizationsFa extends AppLocalizations {
   String get otpLabel => 'کد تأیید ۶ رقمی';
 
   @override
-  String otpResendIn(String time) {
-    return 'ارسال دوباره‌ی کد تا $time';
-  }
+  String get otpResendIn => 'ارسال دوباره تا';
 
   @override
-  String get otpResend => 'ارسال دوباره';
-
-  @override
-  String get otpResent => 'کد دوباره ارسال شد (نسخه‌ی نمایشی: ۱۲۳۴۵۶).';
+  String get otpResend => 'ارسال دوباره‌ی کد';
 
   @override
   String get otpDemoHint => 'نسخه‌ی نمایشی: کد ۱۲۳۴۵۶ است.';
-
-  @override
-  String get otpError => 'کد واردشده درست نیست.';
-
-  @override
-  String get otpVerify => 'تأیید و ورود';
 
   @override
   String get backToMap => 'بازگشت به نقشه';
@@ -158,8 +115,8 @@ class AppLocalizationsFa extends AppLocalizations {
   String get compass => 'قطب‌نما؛ برای رو به شمال بزنید';
 
   @override
-  String nodeSubtitle(String floor, String date) {
-    return '$floor · عکس‌برداری: $date';
+  String nodeSubtitle(String floor, String index, String total, String date) {
+    return '$floor · مکان $index از $total · عکس‌برداری: $date';
   }
 
   @override
@@ -211,12 +168,12 @@ class AppLocalizationsFa extends AppLocalizations {
   String get mapLabel => 'نقشه؛ برای دیدن همه‌ی نقاط عکس بزنید';
 
   @override
-  String mapA11y(String floor) {
-    return 'نقشه‌ی $floor با مسیرهای عکس‌برداری‌شده';
+  String mapA11y(String floor, String count) {
+    return 'نقشه‌ی $floor، $count نقطه‌ی عکس';
   }
 
   @override
-  String get mapSearch => 'جستجو در موزه';
+  String get mapSearch => 'جستجوی مکان یا اثر';
 
   @override
   String get routeLegend => 'مسیر عکس‌برداری‌شده';
@@ -261,7 +218,8 @@ class AppLocalizationsFa extends AppLocalizations {
   String get imagePending => 'تصویر این اثر تا تأیید مجوز نمایش داده نمی‌شود';
 
   @override
-  String get licensePending => 'مجوز: در انتظار بررسی (LICENSE_TODO) · منبع و انتساب پس از تأیید نمایش داده می‌شود.';
+  String get licensePending =>
+      'مجوز: در انتظار بررسی (LICENSE_TODO) · منبع و انتساب پس از تأیید نمایش داده می‌شود.';
 
   @override
   String licenseLine(String license, String attribution) {
@@ -284,7 +242,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get floorSelect => 'انتخاب طبقه';
 
   @override
-  String get offline => 'آفلاین هستید. مکان‌های ذخیره‌شده در دسترس‌اند.';
+  String get offline => 'آفلاین هستید؛ مکان‌های ذخیره‌شده باز می‌شوند.';
 
   @override
   String placesOf(String floor) {
@@ -295,16 +253,10 @@ class AppLocalizationsFa extends AppLocalizations {
   String get artworks => 'آثار';
 
   @override
-  String get statusSaved => 'ذخیره‌شده';
+  String get statusSaved => 'ذخیره‌شده برای آفلاین';
 
   @override
   String get statusNeedsNet => 'نیاز به اینترنت';
-
-  @override
-  String get licenseWaiting => 'مجوز در انتظار';
-
-  @override
-  String get noResults => 'موردی پیدا نشد.';
 
   @override
   String get settingsTitle => 'تنظیمات';
@@ -316,34 +268,22 @@ class AppLocalizationsFa extends AppLocalizations {
   String get appLanguage => 'زبان برنامه';
 
   @override
-  String get displayData => 'نمایش و داده';
-
-  @override
-  String get gyroSetting => 'حسگر حرکتی (ژیروسکوپ)';
-
-  @override
-  String get gyroSettingSub => 'با چرخاندن گوشی به اطراف نگاه کنید';
+  String get gyroSettingSub => 'نگاه به اطراف با چرخاندن گوشی';
 
   @override
   String get wifiOnly => 'دانلود فقط با Wi-Fi';
 
   @override
-  String get wifiOnlySub => 'پانوراماهای بزرگ فقط روی Wi-Fi دریافت شوند';
+  String get wifiOnlySub => 'صرفه‌جویی در اینترنت همراه';
 
   @override
   String get offlineCache => 'حافظه‌ی آفلاین';
 
   @override
-  String get offlineCacheSub => 'مکان‌های دیده‌شده';
-
-  @override
   String get clear => 'پاک کردن';
 
   @override
-  String get cacheCleared => 'حافظه‌ی آفلاین پاک شد.';
-
-  @override
-  String get about => 'درباره';
+  String get cacheCleared => 'حافظه‌ی آفلاین پاک شد';
 
   @override
   String get licenses => 'منابع، انتساب و مجوزها';
@@ -353,11 +293,6 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get logout => 'خروج از حساب';
-
-  @override
-  String versionLine(String version) {
-    return 'نسخه ۰٫۱ · نسخه‌ی تور: $version\nتصاویر از منابع با مجوز آزاد؛ فهرست کامل در بخش مجوزها.';
-  }
 
   @override
   String get contentLicenses => 'محتوای تور';
@@ -378,8 +313,278 @@ class AppLocalizationsFa extends AppLocalizations {
   String get errorImage => 'تصویر این مکان در دسترس نیست.';
 
   @override
-  String get errorNeedsWifi => 'این مکان هنوز ذخیره نشده و دانلود فقط با Wi-Fi مجاز است.';
+  String get errorNeedsWifi =>
+      'این مکان هنوز ذخیره نشده و دانلود فقط با Wi-Fi مجاز است.';
 
   @override
   String get retry => 'تلاش دوباره';
+
+  @override
+  String get loginValid => 'شماره درست است.';
+
+  @override
+  String get loginErrEmpty => 'شماره‌ی موبایل را وارد کنید.';
+
+  @override
+  String get loginErrStart => 'شماره‌ی موبایل باید با ۹ شروع شود.';
+
+  @override
+  String loginErrLength(String n) {
+    return 'شماره باید ۱۰ رقم باشد؛ $n رقم دیگر.';
+  }
+
+  @override
+  String get loginClear => 'پاک کردن شماره';
+
+  @override
+  String loginCount(String n, String total) {
+    return '$n/$total';
+  }
+
+  @override
+  String get otpSent => 'کد تأیید پیامک شد';
+
+  @override
+  String get otpAutofill => 'نمونه: شبیه‌سازی دریافت خودکار پیامک';
+
+  @override
+  String get otpChecking => 'در حال بررسی کد…';
+
+  @override
+  String otpWrong(String n) {
+    return 'کد اشتباه است. $n تلاش دیگر دارید.';
+  }
+
+  @override
+  String get otpLocked => 'تلاش‌ها تمام شد. یک کد جدید بگیرید.';
+
+  @override
+  String get otpAuto => 'کد را وارد کنید؛ پس از رقم ششم خودکار بررسی می‌شود.';
+
+  @override
+  String otpTriesLeft(String n) {
+    return '$n تلاش باقی';
+  }
+
+  @override
+  String get otpWelcome => 'خوش آمدید!';
+
+  @override
+  String get otpWelcomeBody =>
+      'حساب شما تأیید شد. مکان‌های دیده‌شده و آثار ذخیره‌شده‌تان روی همین حساب می‌ماند.';
+
+  @override
+  String get previous => 'قبلی';
+
+  @override
+  String get nextOrTry => 'بعدی (یا اول امتحان کنید)';
+
+  @override
+  String get obPracticeLabel =>
+      'پانورامای تمرینی؛ بکشید یا از دکمه‌ها استفاده کنید';
+
+  @override
+  String get obLookDone => 'عالی! همین است.';
+
+  @override
+  String get lookLeft => 'نگاه به چپ';
+
+  @override
+  String get lookRight => 'نگاه به راست';
+
+  @override
+  String get walkForward => 'حرکت به جلو';
+
+  @override
+  String get obWalkDone => 'رسیدید به مکان بعدی';
+
+  @override
+  String get loadingPlace => 'در حال بارگذاری مکان…';
+
+  @override
+  String get movingToNext => 'در حال رفتن به مکان بعدی';
+
+  @override
+  String get coachArrow => 'برای جلو رفتن روی پیکان بزنید';
+
+  @override
+  String get gotIt => 'فهمیدم';
+
+  @override
+  String get fullscreen => 'حالت تمام‌صفحه';
+
+  @override
+  String get showControls => 'نمایش کنترل‌ها';
+
+  @override
+  String get closeArtwork => 'بستن مشخصات اثر';
+
+  @override
+  String zoomToast(String z) {
+    return 'بزرگ‌نمایی ×$z';
+  }
+
+  @override
+  String get gyroOnToast => 'حسگر حرکتی روشن شد؛ گوشی را بچرخانید';
+
+  @override
+  String get gyroOffToast => 'حسگر حرکتی خاموش شد';
+
+  @override
+  String get facingNorth => 'رو به شمال';
+
+  @override
+  String get searchPlaces => 'جستجوی مکان‌ها';
+
+  @override
+  String get closeToTour => 'بستن و بازگشت به تور';
+
+  @override
+  String get textBigger => 'بزرگ کردن متن';
+
+  @override
+  String get textSmaller => 'کوچک کردن متن';
+
+  @override
+  String get showInTour => 'نمایش در تور';
+
+  @override
+  String get readMore => 'بیشتر بخوانید';
+
+  @override
+  String get less => 'کمتر';
+
+  @override
+  String get fullPage => 'صفحه‌ی کامل';
+
+  @override
+  String get collapse => 'کوچک کردن';
+
+  @override
+  String get expand => 'بزرگ کردن';
+
+  @override
+  String get licensePendingShort => 'مجوز: در انتظار بررسی (LICENSE_TODO)';
+
+  @override
+  String get savedAdded => 'به مجموعه‌ی من اضافه شد';
+
+  @override
+  String get savedRemoved => 'از مجموعه‌ی من حذف شد';
+
+  @override
+  String get saveToCollection => 'ذخیره در مجموعه‌ی من';
+
+  @override
+  String get lastPlace => 'آخرین مکان شما';
+
+  @override
+  String get resumeHere => 'ادامه از همین‌جا';
+
+  @override
+  String get typeArtwork => 'اثر هنری';
+
+  @override
+  String get clearSearch => 'پاک کردن جستجو';
+
+  @override
+  String get recentSearches => 'جستجوهای اخیر:';
+
+  @override
+  String get dismiss => 'بستن پیام';
+
+  @override
+  String get searchResults => 'نتیجه‌های جستجو';
+
+  @override
+  String itemCount(String n) {
+    return '$n مورد';
+  }
+
+  @override
+  String get statusOnline => 'آنلاین';
+
+  @override
+  String get loading => 'در حال بارگذاری';
+
+  @override
+  String noResultsFor(String q) {
+    return 'نتیجه‌ای برای «$q» پیدا نشد';
+  }
+
+  @override
+  String get noResultsHint =>
+      'املای کلمه را بررسی کنید یا نام گالری را جستجو کنید.';
+
+  @override
+  String get backLabel => 'بازگشت';
+
+  @override
+  String get tourAndData => 'تجربه‌ی تور و داده';
+
+  @override
+  String get gyroOnShort => 'حسگر حرکتی روشن شد';
+
+  @override
+  String get wifiOnlyOn => 'فقط با Wi-Fi دانلود می‌شود';
+
+  @override
+  String get wifiOnlyOff => 'دانلود با اینترنت همراه هم مجاز شد';
+
+  @override
+  String get calmMotion => 'کاهش حرکت';
+
+  @override
+  String get calmMotionSub => 'جابه‌جایی نرم و بدون زوم';
+
+  @override
+  String get calmOn => 'انیمیشن‌ها ملایم شدند';
+
+  @override
+  String get calmOff => 'انیمیشن‌ها عادی شدند';
+
+  @override
+  String get haptics => 'لرزش لمسی';
+
+  @override
+  String get hapticsSub => 'بازخورد کوتاه هنگام حرکت';
+
+  @override
+  String get hapticsOn => 'لرزش لمسی روشن شد';
+
+  @override
+  String get hapticsOff => 'لرزش لمسی خاموش شد';
+
+  @override
+  String get clearing => 'در حال پاک کردن…';
+
+  @override
+  String get cacheEmpty => 'خالی است';
+
+  @override
+  String cacheSize(String mb) {
+    return '$mb مگابایت';
+  }
+
+  @override
+  String get clearConfirm => 'پاک شود';
+
+  @override
+  String get cancel => 'انصراف';
+
+  @override
+  String get accountAbout => 'حساب و درباره';
+
+  @override
+  String get appVersion => 'نسخه ۰٫۱';
+
+  @override
+  String get logoutTitle => 'از حساب خارج شوید؟';
+
+  @override
+  String get logoutBody =>
+      'آثار ذخیره‌شده روی حساب می‌مانند و با ورود دوباره برمی‌گردند.';
+
+  @override
+  String get logoutConfirm => 'تأیید خروج';
 }
